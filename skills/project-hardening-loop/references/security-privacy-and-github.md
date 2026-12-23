@@ -1,0 +1,80 @@
+# Sicherheit, Datenschutz, Auto-Versionierung & GitHub-Hardening
+
+---
+
+## 1. Secret-Scanning & Security-Hardening
+
+### Secrets (Working Tree + komplette Git-History)
+
+1. Scanne den aktuellen Stand **und die gesamte Git-History** nach API-Keys, Tokens, Passwörtern, Private Keys, Connection Strings und `.env`-Leaks (z. B. `gitleaks detect`, `trufflehog git`, `detect-secrets` oder äquivalente Tools; falls nicht installiert, zusätzlich gezielte Pattern-Suche über `git log -p` und Dateien).
+2. Prüfe `.gitignore`, `.dockerignore` und Paket-Publish-Ignore-Listen, damit lokale Secrets, Keys und Builds nie eingecheckt oder veröffentlicht werden.
+3. **Bei gefundenen Secrets:**
+   - Secret sofort aus dem Code entfernen und durch sichere Umgebungsvariablen / Secret-Store ersetzen.
+   - Im Abschlussbericht prominent markieren, dass das geleakte Secret **sofort beim Provider rotiert** und ggf. aus der Git-History bereinigt werden muss (keine History-Rewrites ohne explizite Freigabe des Users).
+
+### Anwendungs- & Dependency-Sicherheit
+
+- **Dependency-Audits:** Stack-spezifische Audits ausführen (`npm audit`, `pnpm audit`, `pip-audit`, `cargo audit`, `govulncheck`, `composer audit`, `dotnet list package --vulnerable`). Kritische und hohe Schwachstellen beheben.
+- **Lockfiles:** Deterministische Lockfiles pflegen und in CI mit Frozen-Install-Flags nutzen (`npm ci`, `pnpm install --frozen-lockfile`, `uv sync --frozen`, `cargo build --locked`).
+- **Code-Sicherheit (OWASP Top 10 / CWE):**
+  - Eingabevalidierung & Output-Encoding (XSS, SQLi, Command Injection, Path Traversal, SSRF).
+  - Sichere Defaults (HTTPS/TLS, sichere Cookie-Flags, CSP/Security-Header bei Web-Apps, minimale Dateirechte bei lokalen Tools).
+  - Keine unsichere Deserialisierung, kein `eval`/dynamisches Shell-Quoting mit unvalidiertem Input.
+
+---
+
+## 2. Datenschutz (Privacy by Design)
+
+Prüfe das gesamte Projekt systematisch auf Datenschutz und Datensparsamkeit:
+
+1. **Datenminimierung:** Nur Daten erheben, speichern oder übertragen, die für die Kernfunktion zwingend nötig sind.
+2. **Telemetrie & Tracking:** Keine versteckte Telemetrie, keine ungefragten Drittanbieter-Tracker, keine extern nachgeladenen Fonts/Skripte/Assets ohne zwingenden Grund (lokal bundeln statt CDN-Leaks von IP-Adressen). Falls optionale Telemetrie existiert: strikt Opt-in, anonymisiert und klar dokumentiert.
+3. **Logs, Crash-Reports & Fehlermeldungen:** Keine personenbezogenen Daten (PII: E-Mails, Namen, IPs, Tokens, Dateipfade mit Benutzernamen, Nutzereingaben) unredigiert in Logs, Analytics oder Error-Tracking schreiben.
+4. **Speicherung & Löschung:**
+   - Sensible Daten lokal geschützt ablegen (OS Keychain/Credential Store oder verschlüsselt, restriktive Dateiberechtigungen).
+   - Klare Aufbewahrungsfristen, Export- und Löschmöglichkeiten für Nutzerdaten vorsehen.
+5. **Transparenz:** Dokumentiere in README / Datenschutzdokumentation klar, welche Daten (falls überhaupt) gespeichert werden und welche externen Netzwerkverbindungen das Tool aufbaut (idealerweise: „Offline-first / keine ausgehenden Verbindungen“ nachweisbar belegen).
+
+---
+
+## 3. Automatische Versionierung über die Release-Pipeline
+
+Ziel: **Keine manuelle Versionsnummern-Pflege** in Quellcode- oder Manifest-Dateien, soweit im Ökosystem technisch sinnvoll möglich.
+
+1. Analysiere das aktuelle Release- und Versionierungsmodell.
+2. Wähle die sauberste automatisierte Lösung für den Stack:
+   - **Tag-/VCS-abgeleitete Versionierung** (bevorzugt, wo unterstützt): z. B. `git describe` / Go `-ldflags "-X ..."` / Python `setuptools-scm` oder `hatch-vcs` / .NET `MinVer` oder `Nerdbank.GitVersioning` / Rust+Release-Workflow.
+   - **Automatisierte Semantic-Release-Pipeline** (wenn Manifest-Version benötigt wird, z. B. npm/Cargo/pub.dev): `release-please`, `semantic-release` oder `changesets` auf Basis von Conventional Commits, sodass Changelog, Git-Tag, GitHub Release und Paket-Publish vollautomatisch aus der Pipeline laufen.
+3. Stelle sicher, dass es keine doppelten, manuell gepflegten Versionsstrings im Code gibt (Single Source of Truth zur Build-/Release-Zeit injiziert).
+4. Dokumentiere Commit-Konventionen (z. B. Conventional Commits) und Release-Ablauf kurz in `CONTRIBUTING.md` oder `README.md`.
+
+---
+
+## 4. GitHub-Workflows & Repository-Einstellungen
+
+### GitHub Actions Workflows (`.github/workflows/*.yml`)
+
+- **Least Privilege:** Explizites `permissions: {}` auf Workflow-Ebene und minimale Rechte pro Job (`contents: read` usw.).
+- **Supply-Chain-Sicherheit:** Alle Third-Party-Actions auf **vollständige 40-stellige Commit-SHAs** pinnen (mit Versions-Kommentar, z. B. `@<sha> # v4.2.2`).
+- **Checkout härten:** `persist-credentials: false` bei `actions/checkout`, sofern kein Push benötigt wird.
+- **Keine Script-Injection:** Untrusted Event-Daten (`github.event.issue.title`, PR-Titel, Branch-Namen etc.) niemals direkt per `${{ ... }}` in `run:`-Blöcken interpolieren, sondern über `env:`-Variablen übergeben.
+- **Performance & Zuverlässigkeit:**
+  - `timeout-minutes` für jeden Job setzen.
+  - `concurrency:` mit `cancel-in-progress: true` für PR-/Branch-Workflows (nicht für Release/Deploy).
+  - Dependency- & Build-Caching aktivieren.
+  - Matrix-Tests für alle unterstützten Zielsysteme (Linux/Windows/macOS), wo sinnvoll.
+- **Qualitäts- & Security-Workflows:**
+  - CI: Lint (0 Warnings), Typecheck, Tests, Build, Performance-/Bundle-Budget-Check.
+  - Security: Secret-Scanning (z. B. Gitleaks), CodeQL/SAST, Dependency Review (`actions/dependency-review-action`) und Dependabot/Renovate-Konfiguration (`.github/dependabot.yml` inkl. `github-actions`-Ecosystem).
+  - SonarQube: Automatischer Scan mit Quality-Gate-Check.
+
+### GitHub Repository Settings
+
+Prüfe (z. B. über `gh api`, falls authentifiziert und berechtigt) bzw. dokumentiere fehlende Einstellungen als konkrete Checkliste:
+
+- Branch Protection / Rulesets für Default-Branch (PR erforderlich, Status-Checks inkl. SonarQube & CI verpflichtend, Force-Push & Branch-Deletion gesperrt, Linear History oder saubere Merge-Strategie).
+- Secret Scanning & Push Protection aktiviert.
+- Dependabot Alerts, Security Updates und Grouped Version Updates aktiviert.
+- Private Vulnerability Reporting aktiviert + `SECURITY.md` vorhanden.
+- Automatisches Löschen gemergter Feature-Branches aktiviert.
+- Actions-Einstellungen: Fork-PR-Workflow-Freigabe und minimale Default-`GITHUB_TOKEN`-Rechte (`read`).

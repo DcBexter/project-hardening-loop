@@ -1,0 +1,23 @@
+{
+  "name": "project-hardening-loop",
+  "version": "1.0.0",
+  "description": "Iterativer End-to-End-Optimierungs- und Hardening-Loop für bestehende Projekte und GitHub-Workflows: Cross-Platform-Performance, belegtes UI/UX, Deep-Module-Architektur, 0-Warning-SonarQube, Security, Datenschutz, Auto-Versionierung, unabhängiges Review, PR & HTML-Report.",
+  "author": {
+    "name": "Milan Burgmann",
+    "url": "https://github.com/DcBexter"
+  },
+  "homepage": "https://github.com/DcBexter/project-hardening-loop",
+  "repository": "https://github.com/DcBexter/project-hardening-loop",
+  "license": "MIT",
+  "keywords": [
+    "performance",
+    "ux",
+    "security",
+    "privacy",
+    "sonarqube",
+    "architecture",
+    "hardening",
+    "review-loop"
+  ],
+  "skills": "./skills"
+}

@@ -1,0 +1,95 @@
+# Codequalität, Prinzipien & SonarQube (Zero-Warning-Gate)
+
+---
+
+## 1. Lesbarkeit & sprechende Benennung
+
+Prüfe jede Datei systematisch auf Verständlichkeit ohne Kontext-Raten:
+
+- **Intention-Revealing Names:** Variablen, Funktionen, Klassen, Typen, Dateien und Config-Keys heißen exakt nach dem, was sie fachlich oder technisch tun.
+  - Booleans lesen sich als Prädikat (`isValid`, `hasPermission`, `shouldRetry`).
+  - Funktionen starten mit einem präzisen Verb, das den Effekt klar benennt (`parseInvoiceDate`, `fetchActiveUsers`, `calculateNetTotal`), statt generischer Namen wie `handleData`, `process`, `doStuff`, `tmp`, `x`.
+  - Veraltete Namen nach Refactorings konsequent umbenennen, damit Name und Implementierung nie auseinanderlaufen.
+- **Konsistente Formatierung:** Automatischen Formatter (Prettier, Biome, Ruff, `gofmt`, `rustfmt`, `dart format`, `clang-format` etc.) konfigurieren und über das gesamte Projekt anwenden; Format-Check in CI erzwingen.
+- **Flacher, klarer Kontrollfluss:** Early Returns / Guard Clauses statt tiefer Verschachtelung; kurze, fokussierte Funktionen mit einer klaren Verantwortung; magische Zahlen/Strings in benannte Konstanten überführen.
+- **Kommentare mit Mehrwert:** Code erklärt das *Was*; Kommentare erklären nur das *Warum* (Invarianten, Trade-offs, externe Workarounds). Auskommentierten Totcode und veraltete Kommentare entfernen.
+
+---
+
+## 2. Architektur & Deep Modules (Testbarkeit & AI-Navigierbarkeit)
+
+Nutze bei jedem Architektur-Refactor konsequent das Deep-Module-Modell (**Module**, **Interface**, **Implementation**, **Depth**, **Seam**, **Adapter**, **Leverage**, **Locality**):
+
+### Fokus & Vorbereitung (Vollabdeckung statt Tunnelblick)
+- **Gesamtes Repository abdecken:** Erfasse alle Module, Packages und Einstiegspunkte systematisch — ausdrücklich **inklusive** selten geänderter Legacy-Bereiche. Verlasse dich nicht auf `git log`-Hotspots als Scope-Filter, da wiederholte Läufe sonst im Kreis über bereits optimierte Dateien drehen und Altlasten übersehen.
+- **Priorisierung nach Impact statt Änderungsfrequenz:**
+  1. Performance-kritische Pfade & User-Facing UI/UX-Flows
+  2. Sicherheits- und Datenschutz-Grenzen
+  3. Strukturelle Reibung: hohe kognitive Komplexität, stark gekoppelte Module (hohes Fan-in/Fan-out), flache Pass-Through-Ketten und ungetestete Kernlogik
+- Lies vorhandene Domänen-Dokumente (`GLOSSARY.md`) und Architekturentscheidungen (`docs/adr/`). Nutze das Domänen-Vokabular für Module/Seams und widersprich bestehenden ADRs nur bei nachweislich hoher Reibung (dann explizit dokumentieren).
+
+### Reibung erkennen & Deepening anwenden
+Suche gezielt nach **flachen Modulen (Shallow Modules)** — große Interfaces mit dünner Pass-Through-Logik — und verwandle sie in **tiefe Module (Deep Modules)** (kleines, simples Interface + gekapselte Implementierung mit hohem *Leverage* für Aufrufer und hoher *Locality* für Wartung):
+- **Deletion-Test:** Stell dir vor, das Modul wird gelöscht. Verschwindet nur unnötige Indirektion (Pass-Through)? Dann entfernen/inlinen. Wandert echte Komplexität zurück in N Aufrufer? Dann verdient das Modul seinen Platz — prüfe, ob sein Interface noch schmaler und tiefer werden kann.
+- **Konzept-Zersplitterung beseitigen:** Wenn das Verstehen eines Fachkonzepts ständiges Springen zwischen vielen Mini-Modulen erfordert, fasse den Cluster hinter einem klaren Interface zusammen.
+- **Künstliche Test-Splits vermeiden:** Wenn reine Hilfsfunktionen nur für Unit-Tests herausgezogen wurden, die echten Bugs aber im Zusammenspiel der Aufrufer liegen (fehlende Locality), teste stattdessen am Interface des tieferen Moduls.
+- **Leckende Seams schließen:** Eng gekoppelte Module, die Implementierungsdetails über ihren Seam hinweg austauschen, zusammenführen oder am echten Seam sauber trennen.
+
+### Abhängigkeits-Kategorien & Seam-Disziplin
+Klassifiziere Abhängigkeiten vor dem Deepening:
+1. **In-Process** (reine Logik, In-Memory): Direkt zusammenführen und über das Interface testen — kein Adapter nötig.
+2. **Lokal ersetzbar** (z. B. In-Memory-Dateisystem, lokale Test-DB): Interner Seam, Test gegen lokalen Stand-in — keinen Port am externen Interface exponieren.
+3. **Remote, aber eigenkontrolliert** (eigene Services/APIs): Port am Seam definieren, Transport-Adapter für Produktion + In-Memory-Adapter für Tests.
+4. **Echt extern** (Drittanbieter-APIs): Injizierter Port + Mock-Adapter im Test.
+
+**Seam-Disziplin:** *Ein Adapter = hypothetischer Seam (unnötige Indirektion); zwei Adapter (z. B. Produktion + Test) = echter Seam.* Interne Seams bleiben privat in der Implementierung.
+
+### Testbarkeit & Test-Strategie (Replace, Don't Layer)
+- **Abhängigkeiten injizieren** statt im Modul hart zu instanziieren; **Ergebnisse zurückgeben** statt stille Seiteneffekte zu mutieren; **kleine Interface-Fläche** halten.
+- **Das Interface ist die Test-Oberfläche:** Tests prüfen beobachtbares Verhalten am Interface (nicht internen Zustand), sodass sie interne Refactorings überleben.
+- **Ersetzen statt schichten:** Alte Unit-Tests für aufgelöste Shallow-Module löschen, sobald Verhaltens-Tests am neuen Deep-Module-Interface die Abdeckung übernehmen.
+
+---
+
+## 3. Software-Prinzipien & Best Practices
+
+Wende diese Prinzipien pragmatisch an (Lesbarkeit und Einfachheit gehen vor künstlicher Abstraktion):
+
+- **KISS (Keep It Simple, Stupid):** Überkonstruierte Abstraktionen, unnötige Indirektionen und tote Config-Switches vereinfachen.
+- **DRY (Don't Repeat Yourself):** Echte Wissens- und Logik-Duplikate zusammenführen (Single Source of Truth), ohne zufällig ähnliche Dinge vorzeitig zu koppeln.
+- **SOLID:**
+  - Klare Verantwortlichkeiten pro Modul/Klasse (SRP).
+  - Erweiterbarkeit ohne riskante Änderungen am Kern (OCP).
+  - Korrekte Substituierbarkeit von Interfaces/Subtypen (LSP).
+  - Schlanke, zweckgebundene Schnittstellen (ISP).
+  - Abhängigkeiten gegen Abstraktionen statt harter Implementierungen, wo Testbarkeit/Austauschbarkeit zählt (DIP).
+- **YAGNI:** Ungenutzte Features, Dead Code, unbenutzte Exports und spekulative Parameter entfernen.
+- **Fail Fast & saubere Fehlerbehandlung:** Eingaben an Systemgrenzen validieren; Fehler explizit, typisiert und kontextreich behandeln (keine stillen leeren `catch`-Blöcke).
+- **Testbarkeit & Determinismus:** Seiteneffekte isolieren, Zeit/Zufall/Netzwerk injizierbar halten, Tests deterministisch und schnell gestalten.
+
+---
+
+## 4. SonarQube mit strengen Einstellungen (Zero-Warning-Gate)
+
+### Konfiguration prüfen & härten
+
+1. Prüfe bzw. erstelle `sonar-project.properties` (oder Build-Plugin-Config für Maven/Gradle/.NET) mit sauberen Source-, Test- und Coverage-Pfaden (`sonar.sources`, `sonar.tests`, `sonar.exclusions` nur für echte Build-Artefakte/Generated Code, **keine** Ausblendung von Produktivcode).
+2. Konfiguriere ein **strenges Quality Gate**:
+   - Bugs: `0`
+   - Vulnerabilities: `0`
+   - Security Hotspots Reviewed: `100 %`
+   - Code Smells / Warnings: `0`
+   - Duplicated Lines Density: `< 3 %`
+   - Coverage auf neuem/geändertem Code: `>= 80 %` (oder strenger, falls im Projekt üblich)
+   - Kognitive Komplexität pro Funktion niedrig halten (Ziel `<= 15`).
+3. Integriere den SonarQube-Scan in den GitHub-Workflow (inkl. Quality-Gate-Wait `sonar.qualitygate.wait=true`, sodass PRs/Builds bei jedem Issue rot werden).
+
+### Ausführung & Behebungs-Loop
+
+- **Wenn SonarQube / SonarCloud erreichbar ist** (lokaler Docker-Container, SonarScanner CLI oder CI-Integration):
+  - Führe den Scan aus, exportiere die Issue-Liste und behebe jedes Issue im Code (keine `NOSONAR`-Suppressions außer bei nachweisbarem False Positive mit schriftlicher Begründung).
+  - Wiederhole den Scan, bis das Quality Gate `PASSED` meldet und **0 Warnings / 0 Issues** offen sind.
+- **Wenn kein SonarQube-Server verbunden ist:**
+  - Richte `sonar-project.properties` + GitHub-Workflow vollständig ein.
+  - Führe zusätzlich die strengstmögliche lokale statische Analyse für den Stack aus (z. B. `eslint --max-warnings=0` inkl. `sonarjs`-Regeln, `tsc --noEmit` im `strict`-Mode, `ruff check`, `mypy --strict`, `cargo clippy -- -D warnings`, `golangci-lint`, `dart analyze --fatal-infos`, `dotnet build /warnaserror`), bis **0 Errors und 0 Warnings** übrig sind.
+  - Dokumentiere im Bericht klar: lokale 0-Warning-Verifikation abgeschlossen + SonarQube-CI-Konfiguration bereit für den ersten Server-Run (mit Hinweis auf benötigtes `SONAR_TOKEN`).

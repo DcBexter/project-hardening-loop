@@ -1,0 +1,50 @@
+{
+  "name": "project-hardening-loop",
+  "version": "1.0.0",
+  "description": "Cross-harness Agent Skill for iterative project hardening & optimization loops: cross-platform performance, verified UI/UX, deep modules, strict SonarQube (0 warnings), security/privacy, auto-versioning, PR & HTML report.",
+  "type": "module",
+  "license": "MIT",
+  "author": {
+    "name": "Milan Burgmann",
+    "url": "https://github.com/DcBexter"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/DcBexter/project-hardening-loop.git"
+  },
+  "homepage": "https://github.com/DcBexter/project-hardening-loop#readme",
+  "bugs": {
+    "url": "https://github.com/DcBexter/project-hardening-loop/issues"
+  },
+  "keywords": [
+    "agent-skill",
+    "ai-agent",
+    "claude-code",
+    "codex",
+    "antigravity",
+    "cursor",
+    "performance",
+    "security",
+    "sonarqube",
+    "code-quality",
+    "ux",
+    "privacy"
+  ],
+  "bin": {
+    "project-hardening-loop": "./bin/cli.mjs"
+  },
+  "files": [
+    "bin/",
+    "lib/",
+    "skills/",
+    ".claude-plugin/",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  }
+}

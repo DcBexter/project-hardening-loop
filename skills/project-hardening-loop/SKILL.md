@@ -1,0 +1,136 @@
+---
+name: project-hardening-loop
+description: >-
+  Iterativer End-to-End-Optimierungs- und Hardening-Loop für bestehende Projekte
+  und GitHub-Workflows: Cross-Platform-Performance, UI/UX mit Testbelegen,
+  Deep-Module-Architektur, Codequalität (KISS/DRY/SOLID, sprechende Benennung),
+  striktes SonarQube (0 Warnings), Secret-Scanning, Security, Datenschutz,
+  automatische Release-Versionierung, unabhängige Reviewer-Gegenprüfung bis zur
+  Konvergenz, abschließender Pull Request und interaktiver Vorher/Nachher-HTML-Report.
+  Verwende diesen Skill, wenn ein Repo umfassend optimiert, gehärtet, auf
+  Performance/UX/Datenschutz/SonarQube geprüft oder in einem Review-Loop bis
+  zur Fehlerfreiheit verbessert, als PR eingereicht und als HTML-Bericht
+  dokumentiert werden soll.
+---
+
+# Project Hardening & Optimization Loop
+
+Führe einen geschlossenen, **belegbasierten** Optimierungs-Loop über das gesamte Repository und seine GitHub-Workflows aus, bis alle Qualitäts-Gates grün sind und ein unabhängiger Reviewer **Converged** meldet.
+
+**Oberste Priorität:**
+1. **Cross-Platform-Performance** (messbar schnell und ressourcenschonend auf allen Zielsystemen)
+2. **Klares UI & klare UX** (durch reale Tests und Belege auf allen unterstützten Oberflächen/Viewports nachgewiesen)
+3. **Sicherheit, Datenschutz, Codequalität (0 Warnings) & automatisierte Pipelines**
+
+## Grundregeln für jeden Durchlauf
+
+- **Evidence-Gate:** Jede behauptete Optimierung braucht einen prüfbaren Beleg (Benchmark-Output, Profiler-Snapshot, Screenshot/DOM-Dump/CLI-Transkript, Scanner-Log, Test-Output, Diff-Verweis). Unbelegte Aussagen gelten als nicht erledigt.
+- **No-Regression:** Bestehende Funktionalität bleibt erhalten. Nach jedem größeren Umbau laufen Build, Tests, Linter und relevante Benchmarks.
+- **Single Source of Truth:** Konfiguration, Versionierung, Typen, Konstanten und Pipeline-Schritte haben genau eine maßgebliche Quelle.
+- **Kleine, nachvollziehbare Schritte:** Änderungen logisch gruppieren (Performance, UI/UX, Security/Privacy, Refactoring, CI/CD), damit der Reviewer jeden Punkt einzeln prüfen kann.
+
+---
+
+## Ablauf des Loops
+
+### Phase 1: Branch, Baseline & Bestandsaufnahme
+
+1. Prüfe den Git-Status und lege (falls noch auf dem Default-Branch) einen dedizierten Branch an (z. B. `perf/project-hardening`), damit alle Änderungen sauber über einen Pull Request einfließen.
+2. Erfasse Projektstruktur, Tech-Stack, Zielplattformen, Build-/Test-Kommandos, GitHub-Workflows (`.github/workflows/*`), Repo-Konfigurationen und bestehende Qualitäts-Tools.
+3. Erstelle eine messbare **Baseline** (vor der ersten Code-Änderung):
+   - Performance-Kennzahlen (Startup, kritische Pfade, RAM/CPU, Build-/Bundle-Größe)
+   - Aktueller UI/UX-Zustand (Screenshots, Accessibility-/Kontrast-Check, CLI-Hilfe/Fehlerausgaben)
+   - Statische Analyse / SonarQube-Stand (Fehler-, Warning-, Code-Smell-Anzahl)
+   - Security-, Secret-Scan- und Datenschutz-Befunde
+   - Release-/Versionierungs- und GitHub-Workflow-Stand
+4. Lege ein Arbeitsprotokoll an (z. B. `hardening-ledger.md` im temporären Arbeits-/Artifact-Verzeichnis, **nicht** ins Repo committen), das jede Iteration, jeden Befund, jeden Fix und jeden Beleg festhält.
+
+**Completion Criterion Phase 1:** Dedizierter Branch ist aktiv; Baseline-Werte für alle 5 Bereiche sind dokumentiert; jede Dimension hat entweder gemessene Ausgangsdaten oder eine explizite Begründung, warum sie im Projekt nicht existiert (z. B. reine CLI ohne Web-UI).
+
+---
+
+### Phase 2: Tiefen-Audit & Optimierung (in Prioritätsreihenfolge)
+
+Lade die jeweilige Referenzdatei **bevor** du den Bereich bearbeitest, und arbeite alle zutreffenden Punkte ab:
+
+1. **Performance & UI/UX (höchste Priorität)** → Lies [`references/performance-and-ux.md`](references/performance-and-ux.md).
+   - Optimiere Engpässe messbar auf allen relevanten Systemen/Umgebungen.
+   - Schärfe Informationshierarchie, Bedienbarkeit, Fehler-/Lade-/Leerzustände, Accessibility und Konsistenz.
+   - Erzeuge **reale Testbelege** über alle unterstützten Viewports, Themes, Eingabemodi und Zielplattformen.
+2. **Sicherheit, Datenschutz, automatische Versionierung & GitHub-Hardening** → Lies [`references/security-privacy-and-github.md`](references/security-privacy-and-github.md).
+   - Scanne Code und Git-History nach Secrets, härte Dependencies, Code und GitHub-Workflows/Repo-Settings.
+   - Prüfe und verbessere Datenschutz (Datenminimierung, keine unnötige Telemetrie, keine PII in Logs, Transparenz).
+   - Stelle Versionierung auf automatische Release-Pipeline um (kein manuelles Nummern-Pflegen).
+3. **Architektur (Deep Modules), Codequalität, Prinzipien & SonarQube (Zero-Warning-Gate)** → Lies [`references/code-quality-and-sonarqube.md`](references/code-quality-and-sonarqube.md).
+   - Prüfe das **gesamte Repository** (inkl. selten geänderter Legacy-Module) priorisiert nach Impact und verwandle flache Pass-Through-Module in **tiefe Module** mit klaren Seams (Deletion-Test, Leverage, Locality, Replace-don't-layer-Tests am Interface).
+   - Refaktoriere nach KISS, DRY, SOLID, YAGNI, klarer Formatierung und intentionsklarer Benennung (jeder Bezeichner beschreibt exakt, was er tut).
+   - Konfiguriere SonarQube mit strengem Quality Gate und behebe alle Issues, bis **0 Warnings / 0 Bugs / 0 Vulnerabilities / 0 Code Smells** verbleiben.
+
+**Completion Criterion Phase 2:** Alle offenen Findings der aktuellen Iteration sind behoben, Build & Test-Suite sind grün, und zu jeder Änderung liegt ein prüfbarer Beleg im Arbeitsprotokoll vor.
+
+---
+
+### Phase 3: Unabhängiges Review (Independent-Review)
+
+Lies [`references/reviewer-protocol.md`](references/reviewer-protocol.md).
+
+1. Erstelle eine **Verifikations-Checkliste** mit allen behaupteten Fixes, den geänderten Dateien/Zeilen, den gemessenen Vorher/Nachher-Werten und den zugehörigen Belegen.
+2. Übergib diese Checkliste an **unabhängige Reviewer** (bevorzugt frische Subagents ohne deine Fix-Historie — z. B. aufgeteilt in *Performance & UI/UX Reviewer* und *Code, Security, Privacy & CI/CD Reviewer*; falls der Harness keine Subagents unterstützt, führe einen strikt getrennten, skeptischen Adversarial-Audit-Durchlauf anhand des Reviewer-Protokolls durch).
+3. Der Reviewer prüft jeden einzelnen Punkt gegen den echten Zustand im Repo, verifiziert die Belege durch eigene Checks/Kommandos und sucht aktiv nach übersehenen Optimierungspotenzialen.
+
+**Completion Criterion Phase 3:** Jeder Eintrag der Checkliste hat ein explizites Reviewer-Urteil (`VERIFIED`, `REJECTED` oder `PARTIAL`) plus eine Liste eventuell neu entdeckter Findings.
+
+---
+
+### Phase 4: Konvergenz-Gate (Loop-Entscheidung)
+
+Prüfe das Reviewer-Ergebnis:
+
+- **Weiter optimieren (zurück zu Phase 2)**, wenn mindestens eines zutrifft:
+  - Ein Checklistenpunkt ist `REJECTED` oder `PARTIAL`.
+  - Ein Gate ist nicht erfüllt (Warnings > 0, Secret-Findings > 0, fehlender UI/UX- oder Performance-Beleg, fehlgeschlagener Test).
+  - Der Reviewer meldet neue substantielle Findings (Performance, UX, Security, Privacy, Wartbarkeit, Pipeline).
+- **Converged (Loop beenden)**, wenn **alle** Bedingungen gleichzeitig erfüllt sind:
+  1. Alle harten Gates sind grün (Tests, Build, 0 SonarQube-/Linter-Warnings, 0 Secret-Findings, 0 kritische/hohe Vulnerabilities).
+  2. Performance- und UI/UX-Verbesserungen sind mit Vorher/Nachher-Belegen verifiziert.
+  3. Alle Checklistenpunkte sind vom unabhängigen Reviewer als `VERIFIED` bestätigt.
+  4. Der unabhängige Reviewer meldet **0 verbleibende substantielle Findings** (`STATUS: CONVERGED`).
+
+*Anti-Churn-Regel:* Wenn nach einer Iteration nur noch rein geschmackliche Stilfragen ohne messbaren Nutzen übrig sind, markiert der Reviewer diese als `NON-BLOCKING` und setzt `STATUS: CONVERGED`, statt den Loop künstlich fortzusetzen.
+
+---
+
+### Phase 5: Pull Request & HTML-Abschlussbericht erstellen
+
+Erst wenn Phase 4 `CONVERGED` erreicht hat:
+
+1. **HTML-Abschlussbericht generieren** → Lies [`references/html-report.md`](references/html-report.md).
+   - Erstelle einen eigenständigen, offline-fähigen Single-File-HTML-Report (z. B. `hardening-report.html` im Artifact-/Report-Verzeichnis, **nicht** in den PR committen, außer ausdrücklich gewünscht) mit allen Vorher→Nachher-Verbesserungen, eingebetteten Screenshots, Benchmark-Vergleichen, SonarQube-/Security-/Privacy-Nachweisen und der verifizierten Reviewer-Checkliste.
+2. **Sauberer Arbeitsbaum:** Stelle sicher, dass keine temporären Dateien, Logs oder lokale Artefakte (wie `hardening-ledger.md` oder `hardening-report.html`) im Git-Diff liegen.
+3. **Nachvollziehbare Commits:** Committe alle Änderungen logisch gruppiert nach Bereich (Conventional Commits passend zur Release-Pipeline, z. B. `perf: ...`, `feat(ux): ...`, `refactor: ...`, `fix(security): ...`, `ci: ...`).
+4. **Push & PR-Erstellung:** Pushe den Branch zum Remote und erstelle einen Pull Request gegen den Default-Branch (z. B. via `gh pr create` oder GitHub-Tool).
+   - Der PR-Body enthält die vollständige Übersicht aus dem Abschlussbericht (Executive Summary, Vorher/Nachher-Belege für Performance & UI/UX, 0-Warning-Nachweis, Security-/Privacy-Ergebnisse, verifizierte Reviewer-Checkliste und ggf. offene manuelle Schritte).
+5. **Fallback bei fehlendem Remote-Zugriff:** Falls Push oder PR-Erstellung technisch blockiert sind (fehlende Auth/Rechte/kein Remote), lass alle Commits sauber auf dem lokalen Branch liegen, gib den fertigen PR-Titel, den PR-Body sowie die exakten Befehle (`git push -u origin <branch>` und `gh pr create ...`) aus und markiere die PR-Erstellung im Abschlussbericht unter **Offene manuelle Schritte**.
+
+**Completion Criterion Phase 5:** Self-contained HTML-Report existiert und ist geprüft (alle Screenshots/Metriken eingebettet, keine Platzhalter); Pull Request existiert mit URL und vollständigem Bericht (oder lokaler Branch + fertige PR-Beschreibung + exakter Befehl bei fehlendem Remote-Zugriff).
+
+---
+
+## Abschlussbericht (Pflichtformat)
+
+Gib am Ende genau diese strukturierte Übersicht aus (und nutze sie identisch als PR-Beschreibung):
+
+1. **Pull Request, HTML-Report & Executive Summary**
+   - Link zum erstellten PR (inkl. Branch-Name) und Pfad zum generierten HTML-Report (`hardening-report.html`)
+   - Anzahl der Loop-Iterationen bis `CONVERGED`
+   - Wichtigste messbare Gewinne (Performance Vorher/Nachher, UI/UX-Verbesserungen, Warning-/Issue-Abbau)
+2. **Behobene Probleme & Optimierungen (nach Kategorie)**
+   - Performance (inkl. System-/Plattform-Matrix & Messwerte)
+   - UI & UX (inkl. geprüfter Oberflächen/Viewports/States & Belege)
+   - Codequalität, Benennung, Prinzipien & SonarQube (0-Warning-Nachweis)
+   - Sicherheit, Secrets & Datenschutz
+   - Automatische Versionierung & GitHub-Workflow-/Repo-Hardening
+3. **Verifizierte Reviewer-Checkliste**
+   - Tabelle: `ID | Maßnahme | Bereich | Beleg | Reviewer-Status (VERIFIED)`
+4. **Offene manuelle Schritte (falls vorhanden)**
+   - Nur Dinge, die technisch außerhalb des lokalen Zugriffs liegen (z. B. GitHub-Org-Settings ohne Token-Berechtigung, Secret-Rotation beim externen Provider, SonarQube-Server-Token hinterlegen), jeweils mit exakter Anleitung.
