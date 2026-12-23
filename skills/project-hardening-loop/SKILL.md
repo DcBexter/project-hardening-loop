@@ -28,6 +28,11 @@ Führe einen geschlossenen, **belegbasierten** Optimierungs-Loop über das gesam
   - *Read-Only-Phasen (Phase 1 Baseline & Phase 3 Review):* Immer parallel ausfächern — ein Spezialist pro Dimension.
   - *Schreib-Phasen (Phase 2 Optimierung):* Unabhängige Aufgaben mit **disjunkter Datei-Ownership** (oder isolierten Worktrees/Branches) parallel bearbeiten; der Koordinator integriert danach und verifiziert Build, Tests und Benchmarks gemeinsam.
   - *Serieller Fallback:* Falls der Harness keine parallelen Agents unterstützt, arbeite dieselben Rollen-Linsen nacheinander ab.
+- **Token- & Kontext-Effizienz (Model-Tiering):** Halte die Hauptsession und alle Worker-Kontexte konsequent schlank:
+  - *Kleine/schnelle Modelle für Exploration:* Delegiere breite Read-Only-Exploration (Codebase-Mapping, Dateisuchen, Log-/Linter-/SonarQube-Auswertungen, Secret-Scans, Dependency-Inventare) an leichtgewichtige Subagents (z. B. Flash / Haiku / Mini / Lite, je nach Harness). Auch Schwarm-Worker dürfen für eigene breite Suchen kurzlebige Explorations-Subagents auf kleinen Modellen spawnen.
+  - *Starke Modelle für Entscheidungen:* Reserviere große Modelle für Architektur-Design (Deep Modules/Seams), komplexe Performance-/Security-Fixes, UI/UX-Urteile und das unabhängige Review.
+  - *Kompakte Übergaben statt Rohdaten:* Subagents liefern nur strukturierte Kurzberichte (Dateipfad, Zeilen, Befund, Metrik, Belegpfad). Lange Logs, Diffs, Screenshots und volle Checklisten gehören auf Platte (`hardening-ledger.md` / Artifact-Ordner), nicht in den Chat-Kontext.
+  - *Gezieltes Lesen & Batching:* Erst per Pattern-/Symbolsuche eingrenzen, nur nötige Zeilenbereiche lesen, unabhängige Tool-Calls parallel batchen und `references/*.md` erst in der jeweiligen Phase laden.
 - **Evidence-Gate:** Jede behauptete Optimierung braucht einen prüfbaren Beleg (Benchmark-Output, Profiler-Snapshot, Screenshot/DOM-Dump/CLI-Transkript, Scanner-Log, Test-Output, Diff-Verweis). Unbelegte Aussagen gelten als nicht erledigt.
 - **No-Regression:** Bestehende Funktionalität bleibt erhalten. Nach jedem größeren Umbau laufen Build, Tests, Linter und relevante Benchmarks.
 - **Single Source of Truth:** Konfiguration, Versionierung, Typen, Konstanten und Pipeline-Schritte haben genau eine maßgebliche Quelle.
@@ -41,7 +46,7 @@ Führe einen geschlossenen, **belegbasierten** Optimierungs-Loop über das gesam
 
 1. Prüfe den Git-Status und lege (falls noch auf dem Default-Branch) einen dedizierten Branch an (z. B. `perf/project-hardening`), damit alle Änderungen sauber über einen Pull Request einfließen.
 2. Erfasse Projektstruktur, Tech-Stack, Zielplattformen, Build-/Test-Kommandos, GitHub-Workflows (`.github/workflows/*`), Repo-Konfigurationen und bestehende Qualitäts-Tools.
-3. Erstelle eine messbare **Baseline** (vor der ersten Code-Änderung) — **parallel als Audit-Schwarm** (4 gleichzeitige Read-Only-Agents):
+3. Erstelle eine messbare **Baseline** (vor der ersten Code-Änderung) — **parallel als Audit-Schwarm** (4 gleichzeitige Read-Only-Scouts, bevorzugt auf kleinen/schnellen Modellen; jeder liefert nur eine kompakte Befund-Tabelle zurück):
    - *Performance-Scout:* Startup, kritische Pfade, RAM/CPU, Build-/Bundle-Größe
    - *UI/UX-Scout:* Screenshots, Viewports, States, Accessibility-/Kontrast-Check, CLI-Hilfe/Fehlerausgaben
    - *Architektur- & Code-Scout:* Vollständige Modulkarte (inkl. Legacy), Shallow-Module/Seams, Naming, SonarQube-/Linter-Stand
