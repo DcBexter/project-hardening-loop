@@ -24,6 +24,10 @@ Führe einen geschlossenen, **belegbasierten** Optimierungs-Loop über das gesam
 
 ## Grundregeln für jeden Durchlauf
 
+- **Schwarm statt Seriell (Parallelisierung):** Nutze, wann immer dein Harness parallele Subagents, Worker oder Agent-Teams unterstützt, einen **Schwarm spezialisierter Agents** statt serieller Abarbeitung:
+  - *Read-Only-Phasen (Phase 1 Baseline & Phase 3 Review):* Immer parallel ausfächern — ein Spezialist pro Dimension.
+  - *Schreib-Phasen (Phase 2 Optimierung):* Unabhängige Aufgaben mit **disjunkter Datei-Ownership** (oder isolierten Worktrees/Branches) parallel bearbeiten; der Koordinator integriert danach und verifiziert Build, Tests und Benchmarks gemeinsam.
+  - *Serieller Fallback:* Falls der Harness keine parallelen Agents unterstützt, arbeite dieselben Rollen-Linsen nacheinander ab.
 - **Evidence-Gate:** Jede behauptete Optimierung braucht einen prüfbaren Beleg (Benchmark-Output, Profiler-Snapshot, Screenshot/DOM-Dump/CLI-Transkript, Scanner-Log, Test-Output, Diff-Verweis). Unbelegte Aussagen gelten als nicht erledigt.
 - **No-Regression:** Bestehende Funktionalität bleibt erhalten. Nach jedem größeren Umbau laufen Build, Tests, Linter und relevante Benchmarks.
 - **Single Source of Truth:** Konfiguration, Versionierung, Typen, Konstanten und Pipeline-Schritte haben genau eine maßgebliche Quelle.
@@ -37,21 +41,20 @@ Führe einen geschlossenen, **belegbasierten** Optimierungs-Loop über das gesam
 
 1. Prüfe den Git-Status und lege (falls noch auf dem Default-Branch) einen dedizierten Branch an (z. B. `perf/project-hardening`), damit alle Änderungen sauber über einen Pull Request einfließen.
 2. Erfasse Projektstruktur, Tech-Stack, Zielplattformen, Build-/Test-Kommandos, GitHub-Workflows (`.github/workflows/*`), Repo-Konfigurationen und bestehende Qualitäts-Tools.
-3. Erstelle eine messbare **Baseline** (vor der ersten Code-Änderung):
-   - Performance-Kennzahlen (Startup, kritische Pfade, RAM/CPU, Build-/Bundle-Größe)
-   - Aktueller UI/UX-Zustand (Screenshots, Accessibility-/Kontrast-Check, CLI-Hilfe/Fehlerausgaben)
-   - Statische Analyse / SonarQube-Stand (Fehler-, Warning-, Code-Smell-Anzahl)
-   - Security-, Secret-Scan- und Datenschutz-Befunde
-   - Release-/Versionierungs- und GitHub-Workflow-Stand
-4. Lege ein Arbeitsprotokoll an (z. B. `hardening-ledger.md` im temporären Arbeits-/Artifact-Verzeichnis, **nicht** ins Repo committen), das jede Iteration, jeden Befund, jeden Fix und jeden Beleg festhält.
+3. Erstelle eine messbare **Baseline** (vor der ersten Code-Änderung) — **parallel als Audit-Schwarm** (4 gleichzeitige Read-Only-Agents):
+   - *Performance-Scout:* Startup, kritische Pfade, RAM/CPU, Build-/Bundle-Größe
+   - *UI/UX-Scout:* Screenshots, Viewports, States, Accessibility-/Kontrast-Check, CLI-Hilfe/Fehlerausgaben
+   - *Architektur- & Code-Scout:* Vollständige Modulkarte (inkl. Legacy), Shallow-Module/Seams, Naming, SonarQube-/Linter-Stand
+   - *Security-, Privacy- & CI-Scout:* Secrets (inkl. History), Dependencies, Datenschutz, Release-/Versionierungs- und GitHub-Workflow-Stand
+4. Führe alle Scout-Ergebnisse in einem Arbeitsprotokoll zusammen (z. B. `hardening-ledger.md` im temporären Arbeits-/Artifact-Verzeichnis, **nicht** ins Repo committen), das jede Iteration, jeden Befund, jeden Fix und jeden Beleg festhält.
 
 **Completion Criterion Phase 1:** Dedizierter Branch ist aktiv; Baseline-Werte für alle 5 Bereiche sind dokumentiert; jede Dimension hat entweder gemessene Ausgangsdaten oder eine explizite Begründung, warum sie im Projekt nicht existiert (z. B. reine CLI ohne Web-UI).
 
 ---
 
-### Phase 2: Tiefen-Audit & Optimierung (in Prioritätsreihenfolge)
+### Phase 2: Tiefen-Audit & Optimierung (Schwarm-Execution nach Priorität)
 
-Lade die jeweilige Referenzdatei **bevor** du den Bereich bearbeitest, und arbeite alle zutreffenden Punkte ab:
+Lade die jeweilige Referenzdatei **bevor** du den Bereich bearbeitest. Starte für Bereiche mit **disjunkten Dateien** parallele Worker-Agents (z. B. CI/GitHub-Workflows parallel zu UI/UX und Backend-Performance) und sequenziere nur Änderungen, die dieselben Dateien oder geteilte Seams berühren:
 
 1. **Performance & UI/UX (höchste Priorität)** → Lies [`references/performance-and-ux.md`](references/performance-and-ux.md).
    - Optimiere Engpässe messbar auf allen relevanten Systemen/Umgebungen.
@@ -75,7 +78,7 @@ Lade die jeweilige Referenzdatei **bevor** du den Bereich bearbeitest, und arbei
 Lies [`references/reviewer-protocol.md`](references/reviewer-protocol.md).
 
 1. Erstelle eine **Verifikations-Checkliste** mit allen behaupteten Fixes, den geänderten Dateien/Zeilen, den gemessenen Vorher/Nachher-Werten und den zugehörigen Belegen.
-2. Übergib diese Checkliste an **unabhängige Reviewer** (bevorzugt frische Subagents ohne deine Fix-Historie — z. B. aufgeteilt in *Performance & UI/UX Reviewer* und *Code, Security, Privacy & CI/CD Reviewer*; falls der Harness keine Subagents unterstützt, führe einen strikt getrennten, skeptischen Adversarial-Audit-Durchlauf anhand des Reviewer-Protokolls durch).
+2. Übergib diese Checkliste gleichzeitig an einen **Schwarm unabhängiger Reviewer** (frische Subagents ohne deine Fix-Historie, parallel gestartet — aufgeteilt in *Performance & UI/UX*, *Architektur, Code & SonarQube* und *Security, Privacy & CI/CD*; falls der Harness keine Subagents unterstützt, führe einen strikt getrennten, skeptischen Adversarial-Audit-Durchlauf anhand des Reviewer-Protokolls durch).
 3. Der Reviewer prüft jeden einzelnen Punkt gegen den echten Zustand im Repo, verifiziert die Belege durch eigene Checks/Kommandos und sucht aktiv nach übersehenen Optimierungspotenzialen.
 
 **Completion Criterion Phase 3:** Jeder Eintrag der Checkliste hat ein explizites Reviewer-Urteil (`VERIFIED`, `REJECTED` oder `PARTIAL`) plus eine Liste eventuell neu entdeckter Findings.

@@ -4,19 +4,21 @@ Ziel: Kein einziger Fix und keine einzige Qualitätsaussage darf allein auf der 
 
 ---
 
-## 1. Aufgabenteilung der Reviewer
+## 1. Aufgabenteilung im Reviewer-Schwarm
 
-Wenn der Harness parallele Subagents unterstützt, starte **zwei unabhängige Reviewer ohne gemeinsame Fix-Historie**:
+Wenn der Harness parallele Subagents unterstützt, starte **drei unabhängige Reviewer gleichzeitig ohne gemeinsame Fix-Historie**:
 
 1. **Reviewer A — Performance & UI/UX**
    - Prüft alle Performance-Behauptungen (reproduziert Benchmarks/Build-Größen, sucht nach übersehenen Bottlenecks, Memory-Leaks, Cross-Platform-Risiken).
    - Prüft alle UI/UX-Belege (Screenshots, DOM/Accessibility-Checks, CLI-Transkripte, Viewports, States, Console-Errors) und führt stichprobenartig eigene Tests aus.
-2. **Reviewer B — Architektur (Deep Modules), Codequalität, SonarQube, Security, Privacy & CI/CD**
-   - Prüft Deep-Module-Architektur (wurden Shallow-Module/Pass-Throughs konsolidiert, Seams sauber gesetzt, unnötige Ein-Adapter-Indirektionen vermieden, Tests am Interface statt an Internals ausgerichtet?), Naming, Lesbarkeit, KISS/DRY/SOLID/YAGNI und Diff-Qualität.
+2. **Reviewer B — Architektur (Deep Modules), Codequalität & SonarQube**
+   - Prüft Deep-Module-Architektur über das gesamte Repo inkl. Legacy-Bereichen (wurden Shallow-Module/Pass-Throughs konsolidiert, Seams sauber gesetzt, unnötige Ein-Adapter-Indirektionen vermieden, Tests am Interface statt an Internals ausgerichtet?), Naming, Lesbarkeit, KISS/DRY/SOLID/YAGNI und Diff-Qualität.
    - Verifiziert 0 Warnings in SonarQube / lokalen Lintern und prüft, dass keine unberechtigten Suppressions (`NOSONAR`, `eslint-disable`, `#[allow(...)]`) eingeschmuggelt wurden.
-   - Verifiziert Secret-Scan (inkl. History), Dependency-Audit, Datenschutz-Prüfung, automatische Versionierung und GitHub-Workflow-Hardening (SHA-Pinning, `permissions`, Injection-Schutz).
+3. **Reviewer C — Security, Datenschutz, Auto-Versionierung & CI/CD**
+   - Verifiziert Secret-Scan (Working Tree + Git-History), Dependency-Audits, OWASP-Checks und Datenschutz (keine ungefragte Telemetrie, keine PII in Logs, transparente Netzwerkverbindungen).
+   - Verifiziert automatische Release-Versionierung und GitHub-Workflow-Hardening (SHA-Pinning, minimale `permissions`, Injection-Schutz, Repo-Settings).
 
-*Fallback bei Harnesses ohne Subagent-Unterstützung:* Führe das Review als explizit abgetrennte, skeptische Prüfphase durch, in der jeder Punkt der Checkliste gegen reale Datei-Reads und frisch ausgeführte Kommandos verifiziert wird.
+*Fallback bei Harnesses ohne Subagent-Unterstützung:* Führe alle drei Prüflinsen nacheinander als explizit abgetrennte, skeptische Prüfphase durch, in der jeder Punkt der Checkliste gegen reale Datei-Reads und frisch ausgeführte Kommandos verifiziert wird.
 
 ---
 
