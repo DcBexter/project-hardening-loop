@@ -24,7 +24,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 22
+          node-version: 24
           registry-url: 'https://registry.npmjs.org'
 
       - name: Run tests
@@ -49,15 +49,8 @@ jobs:
             }
           "
 
-      - name: Publish to npm
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: |
-          if [ -n "${NODE_AUTH_TOKEN:-}" ]; then
-            npm publish --provenance --access public
-          else
-            echo "::notice::NPM_TOKEN ist nicht gesetzt — npm-Publish übersprungen."
-          fi
+      - name: Publish to npm (OIDC Trusted Publishing)
+        run: npm publish --provenance --access public
 
       - name: Create GitHub Release
         env:
