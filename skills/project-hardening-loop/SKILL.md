@@ -12,7 +12,7 @@ description: >-
   zur Fehlerfreiheit verbessert, als PR eingereicht und als HTML-Bericht
   dokumentiert werden soll.
 metadata:
-  version: "1.0.14"
+  version: "1.0.15"
 ---
 
 # Project Hardening & Optimization Loop
@@ -29,13 +29,13 @@ Führe einen geschlossenen, **belegbasierten** Optimierungs-Loop über das gesam
 
 - **Dünner Koordinator — Hauptsession implementiert nicht selbst (Schwarm-Pflicht):** Sobald dein Harness Subagents, Schwarm-Worker oder Agent-Teams unterstützt, agiert die **Hauptsession strikt als schlanker Orchestrator**:
   - *Alles Schwere delegieren:* Baseline-Scouts (Phase 1), **alle Code-, Performance-, UI/UX-, Security-, SonarQube- und CI-Implementierungen** (Phase 2), unabhängige Reviews (Phase 3) sowie die HTML-Report-Generierung (Phase 5) laufen in spezialisierten **Schwarm-Workern / Subagents** mit eigenem frischem Kontext — **nicht** direkt in der Hauptsession.
-  - *Was in der Hauptsession bleibt:* Nur Aufgabenverteilung (disjunkte Datei-Ownership / isolierte Worktrees), Entgegennahme kompakter Kurzberichte (Metriken, Commit-Hashes, Belegpfade), finale Integration/Verifikation, Konvergenz-Entscheidung und PR-Eröffnung. Keine langen Datei-Reads, keine großen Edits und keine Roh-Logs in der Hauptsession!
+  - *Was in der Hauptsession bleibt:* Nur Aufgabenverteilung (disjunkte Datei-Ownership / isolierte Worktrees), Entgegennahme kompakter Kurzberichte (Metriken, Commit-Hashes, Belegpfade), finale Integration/Verifikation, Konvergenz-Entscheidung und PR-Eröffnung. **Die Hauptsession liest selbst weder Screenshots/Bilder noch `references/*.md` noch große Quellcode-Blöcke** — sie übergibt jedem Worker nur den Pfad zu *seiner* einen Referenzdatei, und visuelle Prüfungen bleiben vollständig im UI/UX-Worker bzw. UI/UX-Reviewer.
   - *Parallelisierung:* Read-Only-Phasen (Phase 1 & 3) immer parallel ausfächern; in Phase 2 alle Worker mit disjunkter Datei-Ownership parallel starten und nur geteilte Dateien/Seams nacheinander delegieren.
   - *Serieller Fallback:* Nur wenn der Harness überhaupt keine Subagents/Worker unterstützt, arbeitet die Hauptsession die Rollen selbst seriell ab.
 - **Token- & Kontext-Effizienz (Model-Tiering):** Halte die Hauptsession und alle Worker-Kontexte konsequent schlank:
-  - *Kleine/schnelle Modelle für Exploration:* Delegiere breite Read-Only-Exploration (Codebase-Mapping, Dateisuchen, Log-/Linter-/SonarQube-Auswertungen, Secret-Scans, Dependency-Inventare) an leichtgewichtige Subagents (z. B. Flash / Haiku / Mini / Lite, je nach Harness). Auch Schwarm-Worker dürfen für eigene breite Suchen kurzlebige Explorations-Subagents auf kleinen Modellen spawnen.
+  - *Kleine/schnelle Modelle verbindlich für Exploration:* Setze für alle Read-Only-Scouts, Codebase-Mappings, Dateisuchen, Log-/Linter-/SonarQube-Auswertungen, Secret-Scans und Dependency-Inventare explizit das kleinste/schnellste verfügbare Modell (`haiku` / `flash` / `mini`, je nach Harness — **nicht** `inherit`). Auch Schwarm-Worker spawnen für eigene breite Suchen kurzlebige Explorations-Subagents auf kleinen Modellen.
   - *Starke Modelle für Entscheidungen:* Reserviere große Modelle für Architektur-Design (Deep Modules/Seams), komplexe Performance-/Security-Fixes, UI/UX-Urteile und das unabhängige Review.
-  - *Kompakte Übergaben statt Rohdaten:* Subagents liefern nur strukturierte Kurzberichte (Dateipfad, Zeilen, Befund, Metrik, Belegpfad). Lange Logs, Diffs, Screenshots und volle Checklisten gehören auf Platte (`hardening-ledger.md` / Artifact-Ordner), nicht in den Chat-Kontext.
+  - *Kompakte Übergaben & Log-Umleitung:* Subagents liefern nur strukturierte Kurzberichte (Dateipfad, Zeilen, Befund, Metrik, Belegpfad — keine eingebetteten Bilder oder Roh-Diffs). Umfangreiche Build-, Test-, Benchmark- und Scanner-Outputs immer in eine Datei umleiten (`> out.log 2>&1`) und nur Exit-Code + relevante Zusammenfassung (z. B. letzte ~20 Zeilen / Fehlerzeilen) ausgeben. Lange Logs, Screenshots und volle Checklisten liegen ausschließlich auf Platte (`hardening-ledger.md` / Artifact-Ordner).
   - *Gezieltes Lesen & Batching:* Erst per Pattern-/Symbolsuche eingrenzen, nur nötige Zeilenbereiche lesen, unabhängige Tool-Calls parallel batchen und `references/*.md` erst in der jeweiligen Phase laden.
 - **Evidence-Gate:** Jede behauptete Optimierung braucht einen prüfbaren Beleg (Benchmark-Output, Profiler-Snapshot, Screenshot/DOM-Dump/CLI-Transkript, Scanner-Log, Test-Output, Diff-Verweis). Unbelegte Aussagen gelten als nicht erledigt.
 - **No-Regression:** Bestehende Funktionalität bleibt erhalten. Nach jedem größeren Umbau laufen Build, Tests, Linter und relevante Benchmarks.

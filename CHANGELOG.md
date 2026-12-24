@@ -3,6 +3,14 @@
 Alle nennenswerten Änderungen an `project-hardening-loop` werden hier dokumentiert.
 Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die Versionierung folgt [Semantic Versioning](https://semver.org/).
 
+## [1.0.15] - 2026-12-24
+
+### Geändert
+- **Kontext-Guardrails nach Live-Session-Analyse verschärft:**
+  - Hauptsession liest selbst keine Screenshots/Bilder, keine `references/*.md` und keine großen Quellcode-Blöcke (übergibt Workern nur den jeweiligen Referenzpfad; visuelle Prüfungen bleiben im UI/UX-Worker/Reviewer).
+  - Read-Only-Scouts und Explorationen nutzen verbindlich das kleinste/schnellste Modell (`haiku` / `flash` / `mini` statt `inherit`).
+  - Lange Build-, Test-, Benchmark- und Scanner-Outputs werden in Logdateien umgeleitet (`> out.log 2>&1`), sodass nur Exit-Code + kompakte Zusammenfassung im Kontext landen.
+
 ## [1.0.14] - 2026-12-24
 
 ### Geändert
