@@ -1,0 +1,58 @@
+# Changelog
+
+Alle nennenswerten Änderungen an `project-hardening-loop` werden hier dokumentiert.
+Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die Versionierung folgt [Semantic Versioning](https://semver.org/).
+
+## [1.0.9] - 2026-12-24
+
+### Hinzugefügt
+- Anforderung für automatische, für Menschen lesbare Changelogs (`CHANGELOG.md` / `.github/release.yml`) im Skill verankert.
+- `.github/release.yml` und `CHANGELOG.md` für dieses Repository eingerichtet.
+
+## [1.0.8] - 2026-12-24
+
+### Hinzugefügt
+- Strikte atomare Commit-Trennung im gesamten Loop (Commit-für-Commit reviewbare PRs statt Mega-Commits) inkl. Commit-Übersicht im PR-Body und Reviewer-Hygiene-Check.
+
+## [1.0.7] - 2026-12-24
+
+### Sicherheit
+- Secret-Scans erzwingen Redaction (`gitleaks detect --redact`) und geben nur Metadaten aus — niemals Klartext-Secrets im Kontext (`W007`).
+- Externe Dependency-Advisories werden explizit als *untrusted data* behandelt (`W011`).
+- GitHub-Repository-Settings werden ausdrücklich nur read-only geprüft (`W013`).
+
+## [1.0.6] - 2026-12-24
+
+### Geändert
+- *Delete-First* explizit an strikten **100 % Funktionalitätserhalt** gekoppelt (keine gelöschten Features, Edge Cases oder gewolltes Nutzerverhalten).
+
+## [1.0.5] - 2026-12-24
+
+### Geändert
+- **Delete-First (Code-Entfernung & maximale Einfachheit)** als oberste Priorität direkt neben Performance und UI/UX verankert.
+
+## [1.0.4] - 2026-12-24
+
+### Hinzugefügt
+- Einheitliches Domänen-Vokabular & konsistente API-Linie, möglichst wenig Codezeilen bei voller Klarheit sowie sinnvolle Verhaltens-Tests statt Coverage-Theater.
+
+## [1.0.3] - 2026-12-23
+
+### Hinzugefügt
+- Token- & Kontext-Effizienz-Regeln mit Model-Tiering (kleine/schnelle Modelle für Read-Only-Exploration, auch aus Schwarm-Workern heraus) und kompakten Übergaben.
+
+## [1.0.2] - 2026-12-23
+
+### Hinzugefügt
+- Parallele Schwarm-Orchestrierung für Baseline-Scouts, disjunkte Optimierungs-Worker und unabhängige Reviewer (inkl. seriellem Fallback).
+
+## [1.0.1] - 2026-12-23
+
+### Behoben
+- `npm test` auf universelles `node --test` umgestellt (Windows + Node 20/22/24 Kompatibilität).
+- Release-Workflow auf natives npm OIDC Trusted Publishing (ohne `NPM_TOKEN`) umgestellt.
+
+## [1.0.0] - 2026-12-23
+
+### Hinzugefügt
+- Erstveröffentlichung des `project-hardening-loop` Agent Skills, Zero-Dependency-npm-Installers, Claude-Code-Plugin-/Marketplace-Manifeste und gehärteter GitHub-Workflows.

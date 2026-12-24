@@ -48,7 +48,8 @@ Ziel: **Keine manuelle Versionsnummern-Pflege** in Quellcode- oder Manifest-Date
    - **Tag-/VCS-abgeleitete Versionierung** (bevorzugt, wo unterstützt): z. B. `git describe` / Go `-ldflags "-X ..."` / Python `setuptools-scm` oder `hatch-vcs` / .NET `MinVer` oder `Nerdbank.GitVersioning` / Rust+Release-Workflow.
    - **Automatisierte Semantic-Release-Pipeline** (wenn Manifest-Version benötigt wird, z. B. npm/Cargo/pub.dev): `release-please`, `semantic-release` oder `changesets` auf Basis von Conventional Commits, sodass Changelog, Git-Tag, GitHub Release und Paket-Publish vollautomatisch aus der Pipeline laufen.
 3. Stelle sicher, dass es keine doppelten, manuell gepflegten Versionsstrings im Code gibt (Single Source of Truth zur Build-/Release-Zeit injiziert).
-4. Dokumentiere Commit-Konventionen (z. B. Conventional Commits) und Release-Ablauf kurz in `CONTRIBUTING.md` oder `README.md`.
+4. **Sauberes Changelog:** Richte eine automatische, für Menschen lesbare Changelog-Erzeugung aus Conventional Commits / PR-Labels ein (z. B. `CHANGELOG.md` im *Keep a Changelog*-Format via `release-please` / `git-cliff` / `semantic-release` und/oder `.github/release.yml` mit klaren Kategorien für GitHub Releases), damit jedes Release nachvollziehbar dokumentiert ist (Breaking Changes, Neue Funktionen, Fehlerbehebungen, Performance, Sicherheit).
+5. Dokumentiere Commit-Konventionen (z. B. Conventional Commits) und Release-Ablauf kurz in `CONTRIBUTING.md` oder `README.md`.
 
 ---
 
