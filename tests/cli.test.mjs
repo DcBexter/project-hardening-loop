@@ -13,6 +13,7 @@ test('SKILL.md und alle referenzierten Dateien existieren', () => {
   const skillDir = join(REPO_ROOT, 'skills', 'project-hardening-loop');
   const skillMd = readFileSync(join(skillDir, 'SKILL.md'), 'utf8');
   assert.match(skillMd, /^---\r?\nname: project-hardening-loop\r?\n/);
+  assert.match(skillMd, /\r?\nmetadata:\r?\n\s+version:\s*"\d+\.\d+\.\d+"\r?\n/);
 
   const requiredRefs = [
     'performance-and-ux.md',

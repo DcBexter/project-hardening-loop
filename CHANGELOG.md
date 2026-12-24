@@ -3,6 +3,11 @@
 Alle nennenswerten Änderungen an `project-hardening-loop` werden hier dokumentiert.
 Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die Versionierung folgt [Semantic Versioning](https://semver.org/).
 
+## [1.0.10] - 2026-12-24
+
+### Hinzugefügt
+- `metadata.version` im `SKILL.md`-Frontmatter eingeführt und automatisch mit dem Release-Workflow (`release.yml`) synchronisiert.
+
 ## [1.0.9] - 2026-12-24
 
 ### Hinzugefügt

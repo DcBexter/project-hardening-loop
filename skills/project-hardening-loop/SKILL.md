@@ -11,6 +11,8 @@ description: >-
   Performance/UX/Datenschutz/SonarQube geprüft oder in einem Review-Loop bis
   zur Fehlerfreiheit verbessert, als PR eingereicht und als HTML-Bericht
   dokumentiert werden soll.
+metadata:
+  version: "1.0.10"
 ---
 
 # Project Hardening & Optimization Loop

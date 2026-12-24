@@ -47,6 +47,12 @@ jobs:
               }
               fs.writeFileSync(file, JSON.stringify(data, null, 2) + '\n');
             }
+            const skillPath = 'skills/project-hardening-loop/SKILL.md';
+            const skillMd = fs.readFileSync(skillPath, 'utf8').replace(
+              /^(\s*version:\s*)"[^"]*"/m,
+              '$1"' + version + '"'
+            );
+            fs.writeFileSync(skillPath, skillMd);
           "
 
       - name: Publish to npm (OIDC Trusted Publishing)
