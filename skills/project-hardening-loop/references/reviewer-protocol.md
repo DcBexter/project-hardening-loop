@@ -9,7 +9,7 @@ Ziel: Kein einziger Fix und keine einzige Qualitätsaussage darf allein auf der 
 Wenn der Harness parallele Subagents unterstützt, starte **drei unabhängige Reviewer gleichzeitig ohne gemeinsame Fix-Historie**:
 
 1. **Reviewer A — Performance & UI/UX**
-   - Prüft alle Performance-Behauptungen (reproduziert Benchmarks/Build-Größen, sucht nach übersehenen Bottlenecks, Memory-Leaks, Cross-Platform-Risiken).
+   - Prüft alle Performance-Behauptungen (reproduziert Benchmarks/Build-Größen, verifiziert ausdrücklich, dass gegen den **echten Release-/Produktions-Build** statt Debug-/Test-Profil gemessen wurde, sucht nach übersehenen Bottlenecks, Memory-Leaks und Cross-Platform-Risiken).
    - Prüft alle UI/UX-Belege (Screenshots, DOM/Accessibility-Checks, CLI-Transkripte, Viewports, States, Console-Errors) und führt stichprobenartig eigene Tests aus.
 2. **Reviewer B — Architektur (Deep Modules), Codequalität & SonarQube**
    - Prüft **Delete-First & Code-Reduktion bei vollem Funktionalitätserhalt** (wurden Totcode, ungenutzte Dependencies, überflüssige Wrapper und Boilerplate konsequent entfernt — ohne dass Features, Edge Cases oder gewolltes Verhalten verloren gingen — und lässt sich die Lösung noch kürzer und einfacher ausdrücken?).

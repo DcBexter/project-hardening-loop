@@ -27,7 +27,8 @@ Diese beiden Dimensionen haben **höchste Priorität**. Eine Optimierung gilt er
 
 ### Pflichtbelege für Performance
 
-- **Vorher/Nachher-Tabelle** mit exakten Kommandos, Umgebung (OS, CPU, Runtime-Version) und reproduzierbaren Metriken:
+- **Immer im Release-/Produktions-Build messen:** Alle Benchmarks und Speicher-/Startup-Messungen laufen **zwingend gegen das echte Release-/Produktions-Artefakt** (z. B. `cargo build --release`, Production-Bundle, optimiertes Binary) — **niemals** im Debug- oder Test-Profil.
+- **Vorher/Nachher-Tabelle** mit exakten Kommandos, Build-Profil, Umgebung (OS, CPU, Runtime-Version) und reproduzierbaren Metriken:
   - Cold/Warm Startup Time
   - Kritische Operationen (p50 / p95 / Durchsatz)
   - Peak Memory Usage

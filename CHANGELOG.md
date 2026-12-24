@@ -3,6 +3,12 @@
 Alle nennenswerten Änderungen an `project-hardening-loop` werden hier dokumentiert.
 Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die Versionierung folgt [Semantic Versioning](https://semver.org/).
 
+## [1.0.17] - 2026-12-24
+
+### Hinzugefügt
+- **Release-/Produktions-Build-Pflicht für Performance-Benchmarks** (`performance-and-ux.md` + `reviewer-protocol.md`): Messungen dürfen niemals im Debug- oder Test-Profil erfolgen; Reviewer A prüft das gezielt nach.
+- **Festplatten-, Temp- & Docker-Cleanup-Hygiene** (`SKILL.md` + `code-quality-and-sonarqube.md`): Temporäre Build-/Benchmark-Artefakte und eigens gestartete SonarQube-Docker-Container werden am Ende wieder aufgeräumt.
+
 ## [1.0.16] - 2026-12-24
 
 ### Geändert

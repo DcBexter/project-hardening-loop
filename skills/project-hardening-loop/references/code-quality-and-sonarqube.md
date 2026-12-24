@@ -103,6 +103,7 @@ Wende diese Prinzipien pragmatisch an (Lesbarkeit und Einfachheit gehen vor kün
 - **Wenn SonarQube / SonarCloud erreichbar ist** (lokaler Docker-Container, SonarScanner CLI oder CI-Integration):
   - Führe den Scan aus, exportiere die Issue-Liste und behebe jedes Issue im Code (keine `NOSONAR`-Suppressions außer bei nachweisbarem False Positive mit schriftlicher Begründung).
   - Wiederhole den Scan, bis das Quality Gate `PASSED` meldet und **0 Warnings / 0 Issues** offen sind.
+  - Falls ein lokaler SonarQube-Docker-Container eigens für den Lauf gestartet wurde, stoppe/entferne ihn am Ende wieder, um RAM und Speicherplatz freizugeben.
 - **Wenn kein SonarQube-Server verbunden ist:**
   - Richte `sonar-project.properties` + GitHub-Workflow vollständig ein.
   - Führe zusätzlich die strengstmögliche lokale statische Analyse für den Stack aus (z. B. `eslint --max-warnings=0` inkl. `sonarjs`-Regeln, `tsc --noEmit` im `strict`-Mode, `ruff check`, `mypy --strict`, `cargo clippy -- -D warnings`, `golangci-lint`, `dart analyze --fatal-infos`, `dotnet build /warnaserror`), bis **0 Errors und 0 Warnings** übrig sind.
