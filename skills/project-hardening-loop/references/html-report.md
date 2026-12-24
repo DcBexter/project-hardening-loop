@@ -15,8 +15,8 @@ Am Ende des Loops (nach `CONVERGED`) erzeugt der Agent einen **eigenständigen, 
 
 ## Pflicht-Sektionen im HTML-Report
 
-1. **Header, PR-Link & KPI-Übersicht**
-   - Projektname, Branch, **prominenter klickbarer Link zum erstellten Pull Request** (`<a href="https://github.com/..." target="_blank" rel="noopener noreferrer">Pull Request #... öffnen</a>`, oder bei fehlendem Remote-Zugriff die exakten Push-/PR-Befehle), Datum, Anzahl der Loop-Iterationen bis `CONVERGED`.
+1. **Header, PR-Link, CI-Status & KPI-Übersicht**
+   - Projektname, Branch, **prominenter klickbarer Link zum erstellten Pull Request** (`<a href="https://github.com/..." target="_blank" rel="noopener noreferrer">Pull Request #... öffnen</a>`, oder bei fehlendem Remote-Zugriff die exakten Push-/PR-Befehle), **PR-CI-Status** (z. B. Matrix/CodeQL/SonarQube grün), Datum, Anzahl der Loop-Iterationen bis `CONVERGED`.
    - Status-Kacheln (KPI Cards) mit klaren Deltas:
      - Performance-Gewinn (z. B. Startup `-48 %`, p95 `-62 %`, Bundle `-35 %`)
      - SonarQube / Linter: `Vorher X → Nachher 0 Warnings`
@@ -48,10 +48,13 @@ Am Ende des Loops (nach `CONVERGED`) erzeugt der Agent einen **eigenständigen, 
    - Datenschutz-Matrix (Telemetrie, externe Netzwerkverbindungen, PII in Logs, lokale Speicherung, Transparenz).
    - Zusammenfassung der automatischen Release-Pipeline, GitHub-Workflow-Härtung (SHA-Pinning, `permissions`, Repo-Settings) **sowie verpflichtender Befund zur CI/CD-Pipeline-Performance** (Laufzeit-Optimierungen durch Caching/Parallelisierung/Trigger Vorher→Nachher **oder** expliziter Nachweis, dass die Pipeline bereits optimal aufgestellt ist).
 
-6. **Verifizierte Reviewer-Checkliste**
+6. **Geprüft & bewusst verworfen (Trade-offs)**
+   - Kompakte Liste verworfener Experimente/Optimierungen mit kurzer Begründung (Messwert / Trade-off), damit weder Mensch noch künftige Agent-Läufe dieselben Sackgassen erneut testen.
+
+7. **Verifizierte Reviewer-Checkliste**
    - Vollständige Tabelle aller Maßnahmen (`ID | Bereich | Maßnahme | Geänderte Dateien | Beleg | Reviewer-Status | Notiz`), optional filterbar nach Bereich (Performance, UI/UX, Code/Sonar, Security, Privacy, Release/CI).
 
-7. **Offene manuelle Schritte (falls vorhanden)**
+8. **Offene manuelle Schritte & Follow-ups (falls vorhanden)**
    - Klare To-do-Liste für externe Aktionen (z. B. Secret-Rotation, `SONAR_TOKEN`, GitHub-Org-Settings) mit konkreten Befehlen/Schritten.
 
 ---

@@ -3,6 +3,14 @@
 Alle nennenswerten Änderungen an `project-hardening-loop` werden hier dokumentiert.
 Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die Versionierung folgt [Semantic Versioning](https://semver.org/).
 
+## [1.0.13] - 2026-12-24
+
+### Hinzugefügt
+- Phase 5 wartet nach PR-Erstellung die GitHub-Actions-PR-Checks ab (`gh pr checks --watch`) und fixt eventuelle CI-Plattformfehler vor Abschluss.
+- Fester Abschnitt **Geprüft & bewusst verworfen (Trade-offs)** im Abschlussbericht und HTML-Report.
+- Verpflichtender Doku- & README-Abgleich nach Refactorings/Umbenennungen in Phase 5.
+- Kontrollierter Max-Iterationen-Schutz (max. 6 Runden) gegen Endlos-Loops bei sehr großen Legacy-Repos.
+
 ## [1.0.12] - 2026-12-24
 
 ### Hinzugefügt

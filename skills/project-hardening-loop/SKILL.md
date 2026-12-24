@@ -12,7 +12,7 @@ description: >-
   zur Fehlerfreiheit verbessert, als PR eingereicht und als HTML-Bericht
   dokumentiert werden soll.
 metadata:
-  version: "1.0.12"
+  version: "1.0.13"
 ---
 
 # Project Hardening & Optimization Loop
@@ -107,7 +107,7 @@ Prüfe das Reviewer-Ergebnis:
   3. Alle Checklistenpunkte sind vom unabhängigen Reviewer als `VERIFIED` bestätigt.
   4. Der unabhängige Reviewer meldet **0 verbleibende substantielle Findings** (`STATUS: CONVERGED`).
 
-*Anti-Churn-Regel:* Wenn nach einer Iteration nur noch rein geschmackliche Stilfragen ohne messbaren Nutzen übrig sind, markiert der Reviewer diese als `NON-BLOCKING` und setzt `STATUS: CONVERGED`, statt den Loop künstlich fortzusetzen.
+*Anti-Churn- & Token-Schutz-Regel:* Wenn nach einer Iteration nur noch rein geschmackliche Stilfragen ohne messbaren Nutzen übrig sind, markiert der Reviewer diese als `NON-BLOCKING` und setzt `STATUS: CONVERGED`, statt den Loop künstlich fortzusetzen. Sollten bei sehr großen Legacy-Repos nach **maximal 6 Iterationen** noch umfangreiche Rest-Baustellen offen sein, beende den Loop kontrolliert auf einem vollständig grünen, verifizierten Stand und dokumentiere den Rest als konkrete Follow-up-Aufgaben.
 
 ---
 
@@ -116,15 +116,16 @@ Prüfe das Reviewer-Ergebnis:
 Erst wenn Phase 4 `CONVERGED` erreicht hat (Reihenfolge einhalten, damit der HTML-Report den echten klickbaren PR-Link enthält):
 
 1. **Sauberer Arbeitsbaum:** Stelle sicher, dass keine temporären Dateien, Logs oder lokale Artefakte (wie `hardening-ledger.md` oder `hardening-report*.html`) im Git-Diff liegen.
-2. **Commit-Hygiene & Changelog prüfen (Commit-für-Commit reviewbar):** Prüfe `git log <default-branch>..HEAD --stat`. Jeder Commit deckt genau ein klares Thema ab (Conventional Commits, z. B. `refactor: remove dead ...`, `perf: ...`, `feat(ux): ...`, `fix(security): ...`, `ci: ...`), ist für sich nachvollziehbar und **nicht** zu einem riesigen Sammel-Commit zusammengefasst. Falls das Projekt eine `CHANGELOG.md` pflegt (und sie nicht erst durch die Release-Pipeline generiert wird), aktualisiere den `Unreleased`-Abschnitt sauber und lesbar. Falls noch uncommittete Änderungen oder gemischte Arbeitsstände liegen, sauber nach Themen aufteilen (z. B. per `git add -p` / getrennten Commits).
+2. **Commit-Hygiene, Doku-Abgleich & Changelog prüfen (Commit-für-Commit reviewbar):** Prüfe `git log <default-branch>..HEAD --stat`. Jeder Commit deckt genau ein klares Thema ab (Conventional Commits, z. B. `refactor: remove dead ...`, `perf: ...`, `feat(ux): ...`, `fix(security): ...`, `ci: ...`), ist für sich nachvollziehbar und **nicht** zu einem riesigen Sammel-Commit zusammengefasst. Gleiche `README.md`, `CONTRIBUTING.md`, `--help`-Texte und Doku gegen alle entfernten oder umbenannten Features, Flags und Domänenbegriffe ab (kein Doku-Drift). Falls das Projekt eine `CHANGELOG.md` pflegt (und sie nicht erst durch die Release-Pipeline generiert wird), aktualisiere den `Unreleased`-Abschnitt sauber und lesbar. Falls noch uncommittete Änderungen oder gemischte Arbeitsstände liegen, sauber nach Themen aufteilen (z. B. per `git add -p` / getrennten Commits).
 3. **Push & PR-Erstellung:** Pushe den Branch zum Remote und erstelle einen Pull Request gegen den Default-Branch (z. B. via `gh pr create` oder GitHub-Tool). Notiere die erstellte **PR-URL** und **PR-Nummer**.
-   - Der PR-Body enthält die vollständige Übersicht aus dem Abschlussbericht — inkl. einer kurzen **Commit-Übersicht** (welcher Commit welche Änderung enthält, damit man den PR sauber Commit für Commit durchgehen kann), Vorher/Nachher-Belegen für Performance & UI/UX, 0-Warning-Nachweis, Security-/Privacy-Ergebnissen, verifizierter Reviewer-Checkliste und ggf. offenen manuellen Schritten.
-4. **Fallback bei fehlendem Remote-Zugriff:** Falls Push oder PR-Erstellung technisch blockiert sind (fehlende Auth/Rechte/kein Remote), lass alle Commits sauber auf dem lokalen Branch liegen, gib den fertigen PR-Titel, den PR-Body sowie die exakten Befehle (`git push -u origin <branch>` und `gh pr create ...`) aus und markiere die PR-Erstellung im Abschlussbericht unter **Offene manuelle Schritte**.
-5. **HTML-Abschlussbericht generieren & automatisch im Browser öffnen** → Lies [`references/html-report.md`](references/html-report.md).
-   - Erstelle den eigenständigen, offline-fähigen Single-File-HTML-Report (z. B. `<tmpdir>/hardening-report-<timestamp>.html`, **nicht** in den PR committen) mit prominentem, **klickbarem Link zum erstellten Pull Request**, allen Vorher→Nachher-Verbesserungen, eingebetteten Screenshots, Benchmark-Vergleichen, SonarQube-/Security-/Privacy-Nachweisen und der verifizierten Reviewer-Checkliste.
+   - Der PR-Body enthält die vollständige Übersicht aus dem Abschlussbericht — inkl. einer kurzen **Commit-Übersicht** (welcher Commit welche Änderung enthält, damit man den PR sauber Commit für Commit durchgehen kann), Vorher/Nachher-Belegen für Performance & UI/UX, 0-Warning-Nachweis, Security-/Privacy-Ergebnissen, **Geprüft & bewusst verworfen (Trade-offs)**, verifizierter Reviewer-Checkliste und ggf. offenen manuellen Schritten.
+4. **PR-CI-Checks abwarten & grün bestätigen:** Prüfe die ausgelösten GitHub-Actions-Checks auf dem PR (z. B. `gh pr checks --watch`, Linux/Windows/macOS-Matrix, CodeQL, SonarQube). Falls ein Check nur in der CI-Umgebung fehlschlägt, behebe die Ursache als eigenen atomaren Commit, pushe nach und bestätige grüne PR-Checks.
+5. **Fallback bei fehlendem Remote-Zugriff:** Falls Push oder PR-Erstellung technisch blockiert sind (fehlende Auth/Rechte/kein Remote), lass alle Commits sauber auf dem lokalen Branch liegen, gib den fertigen PR-Titel, den PR-Body sowie die exakten Befehle (`git push -u origin <branch>` und `gh pr create ...`) aus und markiere die PR-Erstellung im Abschlussbericht unter **Offene manuelle Schritte**.
+6. **HTML-Abschlussbericht generieren & automatisch im Browser öffnen** → Lies [`references/html-report.md`](references/html-report.md).
+   - Erstelle den eigenständigen, offline-fähigen Single-File-HTML-Report (z. B. `<tmpdir>/hardening-report-<timestamp>.html`, **nicht** in den PR committen) mit prominentem, **klickbarem Link zum erstellten Pull Request**, PR-CI-Status, allen Vorher→Nachher-Verbesserungen, **Geprüft & bewusst verworfen**, eingebetteten Screenshots, Benchmark-Vergleichen, SonarQube-/Security-/Privacy-Nachweisen und der verifizierten Reviewer-Checkliste.
    - **Automatisch präsentieren:** Öffne den generierten HTML-Report zum Abschluss automatisch im Browser des Users (`start "" "<pfad>"` unter Windows, `open "<pfad>"` unter macOS, `xdg-open "<pfad>"` unter Linux; nur in reinen Headless-/SSH-Umgebungen stattdessen den Pfad klar ausgeben).
 
-**Completion Criterion Phase 5:** Pull Request existiert mit URL und vollständigem Bericht (oder lokaler Branch + fertige PR-Beschreibung + exakter Befehl bei fehlendem Remote-Zugriff); self-contained HTML-Report enthält den klickbaren PR-Link, ist geprüft (alle Screenshots/Metriken eingebettet, keine Platzhalter) und wurde automatisch im Browser geöffnet.
+**Completion Criterion Phase 5:** Pull Request existiert mit URL, grünen CI-Checks und vollständigem Bericht (oder lokaler Branch + fertige PR-Beschreibung + exakter Befehl bei fehlendem Remote-Zugriff); Doku ist synchron; self-contained HTML-Report enthält den klickbaren PR-Link, ist geprüft (alle Screenshots/Metriken eingebettet, keine Platzhalter) und wurde automatisch im Browser geöffnet.
 
 ---
 
@@ -142,7 +143,9 @@ Gib am Ende genau diese strukturierte Übersicht aus (und nutze sie identisch al
    - Codequalität, Benennung, Prinzipien & SonarQube (0-Warning-Nachweis)
    - Sicherheit, Secrets & Datenschutz
    - Automatische Versionierung & GitHub-Workflow-/Repo-Hardening
-3. **Verifizierte Reviewer-Checkliste**
+3. **Geprüft & bewusst verworfen (Trade-offs)**
+   - Kurzliste getesteter Optimierungen/Ideen, die bewusst nicht übernommen wurden (z. B. wegen Bauzeit, Komplexität oder fehlendem Messgewinn), damit spätere Läufe keine Sackgassen wiederholen.
+4. **Verifizierte Reviewer-Checkliste**
    - Tabelle: `ID | Maßnahme | Bereich | Beleg | Reviewer-Status (VERIFIED)`
-4. **Offene manuelle Schritte (falls vorhanden)**
+5. **Offene manuelle Schritte & Follow-ups (falls vorhanden)**
    - Nur Dinge, die technisch außerhalb des lokalen Zugriffs liegen (z. B. GitHub-Org-Settings ohne Token-Berechtigung, Secret-Rotation beim externen Provider, SonarQube-Server-Token hinterlegen), jeweils mit exakter Anleitung.
