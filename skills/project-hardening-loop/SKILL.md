@@ -20,7 +20,8 @@ Führe einen geschlossenen, **belegbasierten** Optimierungs-Loop über das gesam
 **Oberste Priorität:**
 1. **Cross-Platform-Performance** (messbar schnell und ressourcenschonend auf allen Zielsystemen)
 2. **Klares UI & klare UX** (durch reale Tests und Belege auf allen unterstützten Oberflächen/Viewports nachgewiesen)
-3. **Sicherheit, Datenschutz, Codequalität (0 Warnings) & automatisierte Pipelines**
+3. **Delete-First — Code-Entfernung & maximale Einfachheit** (erst radikal löschen und vereinfachen: so wenig Codezeilen, Dependencies, Abstraktionen und Tests wie möglich bei voller Klarheit)
+4. **Sicherheit, Datenschutz, Codequalität (0 Warnings) & automatisierte Pipelines**
 
 ## Grundregeln für jeden Durchlauf
 
@@ -59,7 +60,7 @@ Führe einen geschlossenen, **belegbasierten** Optimierungs-Loop über das gesam
 
 ### Phase 2: Tiefen-Audit & Optimierung (Schwarm-Execution nach Priorität)
 
-Lade die jeweilige Referenzdatei **bevor** du den Bereich bearbeitest. Starte für Bereiche mit **disjunkten Dateien** parallele Worker-Agents (z. B. CI/GitHub-Workflows parallel zu UI/UX und Backend-Performance) und sequenziere nur Änderungen, die dieselben Dateien oder geteilte Seams berühren:
+Lade die jeweilige Referenzdatei **bevor** du den Bereich bearbeitest. **Delete-First gilt vor jedem Umbau:** Entferne zuerst Totcode, ungenutzte Dependencies/Exports/Assets, redundante Wrapper, spekulative Abstraktionen und Alibi-Tests, bevor du optimierst oder neuen Code schreibst. Starte für Bereiche mit **disjunkten Dateien** parallele Worker-Agents (z. B. CI/GitHub-Workflows parallel zu UI/UX und Backend-Performance) und sequenziere nur Änderungen, die dieselben Dateien oder geteilte Seams berühren:
 
 1. **Performance & UI/UX (höchste Priorität)** → Lies [`references/performance-and-ux.md`](references/performance-and-ux.md).
    - Optimiere Engpässe messbar auf allen relevanten Systemen/Umgebungen.

@@ -2,6 +2,16 @@
 
 ---
 
+## 0. Delete-First: Code-Entfernung hat höchste Priorität
+
+Bevor Code refaktoriert oder erweitert wird, gilt immer **erst streichen, dann vereinfachen**:
+
+- **Alles Überflüssige entfernen:** Totcode, unerreichbare Branches, ungenutzte Exports/Dateien/Assets, überflüssige Dependencies, auskommentierter Code, tote Feature-Flags und verwaiste Config-Optionen.
+- **Unnötige Indirektionen abbauen:** Flache Pass-Through-Wrapper, Einmal-Helper, spekulative Interfaces/Factories mit nur einem echten Anwendungsfall und redundantes Boilerplate inlinen oder löschen.
+- **Netto-Zeilen reduzieren:** Ziel jeder Iteration ist nach Möglichkeit **weniger, aber klarerer Code** (Netto-Löschung statt Aufblähung), ohne in unlesbares Code-Golf abzurutschen.
+
+---
+
 ## 1. Lesbarkeit, einheitliches Domänen-Vokabular & minimaler Code
 
 Prüfe jede Datei systematisch auf Verständlichkeit ohne Kontext-Raten:
