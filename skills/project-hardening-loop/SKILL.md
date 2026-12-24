@@ -12,7 +12,7 @@ description: >-
   zur Fehlerfreiheit verbessert, als PR eingereicht und als HTML-Bericht
   dokumentiert werden soll.
 metadata:
-  version: "1.0.15"
+  version: "1.0.16"
 ---
 
 # Project Hardening & Optimization Loop
@@ -33,8 +33,8 @@ Führe einen geschlossenen, **belegbasierten** Optimierungs-Loop über das gesam
   - *Parallelisierung:* Read-Only-Phasen (Phase 1 & 3) immer parallel ausfächern; in Phase 2 alle Worker mit disjunkter Datei-Ownership parallel starten und nur geteilte Dateien/Seams nacheinander delegieren.
   - *Serieller Fallback:* Nur wenn der Harness überhaupt keine Subagents/Worker unterstützt, arbeitet die Hauptsession die Rollen selbst seriell ab.
 - **Token- & Kontext-Effizienz (Model-Tiering):** Halte die Hauptsession und alle Worker-Kontexte konsequent schlank:
-  - *Kleine/schnelle Modelle verbindlich für Exploration:* Setze für alle Read-Only-Scouts, Codebase-Mappings, Dateisuchen, Log-/Linter-/SonarQube-Auswertungen, Secret-Scans und Dependency-Inventare explizit das kleinste/schnellste verfügbare Modell (`haiku` / `flash` / `mini`, je nach Harness — **nicht** `inherit`). Auch Schwarm-Worker spawnen für eigene breite Suchen kurzlebige Explorations-Subagents auf kleinen Modellen.
-  - *Starke Modelle für Entscheidungen:* Reserviere große Modelle für Architektur-Design (Deep Modules/Seams), komplexe Performance-/Security-Fixes, UI/UX-Urteile und das unabhängige Review.
+  - *Read-Only-Exploration sparsam, aber urteilsfähig:* Nutze für Read-Only-Scouts, Codebase-Mappings, Dateisuchen, Log-/Linter-/SonarQube-Auswertungen, Secret-Scans und Dependency-Inventare bevorzugt das **starke Modell mit niedrigem Reasoning-Effort** (z. B. Opus low) oder ein schnelles Mittelklasse-Modell (z. B. Sonnet / Flash) — **keine** winzigen Modelle (wie Haiku/Lite), wenn Projektkonventionen interpretiert werden müssen. Auch Schwarm-Worker dürfen für eigene breite Suchen kurzlebige Read-Only-Subagents in diesem Tier spawnen.
+  - *Starke Modelle zwingend für Umsetzung & Review:* **Jede** Code-, Workflow- oder Doku-Änderung (Phase 2), jede Architektur-/Performance-/Security-/UX-Entscheidung und **jedes unabhängige Review** (Phase 3) laufen **zwingend auf einem starken Modell** (z. B. Opus / Pro mit vollem Reasoning) — niemals auf Haiku, Mini oder Lite.
   - *Kompakte Übergaben & Log-Umleitung:* Subagents liefern nur strukturierte Kurzberichte (Dateipfad, Zeilen, Befund, Metrik, Belegpfad — keine eingebetteten Bilder oder Roh-Diffs). Umfangreiche Build-, Test-, Benchmark- und Scanner-Outputs immer in eine Datei umleiten (`> out.log 2>&1`) und nur Exit-Code + relevante Zusammenfassung (z. B. letzte ~20 Zeilen / Fehlerzeilen) ausgeben. Lange Logs, Screenshots und volle Checklisten liegen ausschließlich auf Platte (`hardening-ledger.md` / Artifact-Ordner).
   - *Gezieltes Lesen & Batching:* Erst per Pattern-/Symbolsuche eingrenzen, nur nötige Zeilenbereiche lesen, unabhängige Tool-Calls parallel batchen und `references/*.md` erst in der jeweiligen Phase laden.
 - **Evidence-Gate:** Jede behauptete Optimierung braucht einen prüfbaren Beleg (Benchmark-Output, Profiler-Snapshot, Screenshot/DOM-Dump/CLI-Transkript, Scanner-Log, Test-Output, Diff-Verweis). Unbelegte Aussagen gelten als nicht erledigt.
@@ -50,7 +50,7 @@ Führe einen geschlossenen, **belegbasierten** Optimierungs-Loop über das gesam
 
 1. **Auf neuesten Remote-Stand aktualisieren:** Prüfe `git status` (bei uncommitteten Änderungen zuerst mit dem User klären, nichts überschreiben). Führe `git fetch --all --prune` aus, aktualisiere den Default-Branch auf den neuesten Remote-Stand (`git pull --ff-only`) und lege darauf einen dedizierten Hardening-Branch an (z. B. `perf/project-hardening`) — bzw. bringe einen bereits vorhandenen Arbeitsbranch sauber auf den neuesten Stand, damit Analyse und PR niemals auf veraltetem Code basieren.
 2. Erfasse Projektstruktur, Tech-Stack, Zielplattformen, Build-/Test-Kommandos, GitHub-Workflows (`.github/workflows/*`), Repo-Konfigurationen und bestehende Qualitäts-Tools.
-3. Erstelle eine messbare **Baseline** (vor der ersten Code-Änderung) — **parallel als Audit-Schwarm** (4 gleichzeitige Read-Only-Scouts, bevorzugt auf kleinen/schnellen Modellen; jeder liefert nur eine kompakte Befund-Tabelle zurück):
+3. Erstelle eine messbare **Baseline** (vor der ersten Code-Änderung) — **parallel als Audit-Schwarm** (4 gleichzeitige Read-Only-Scouts auf dem schnellen Exploration-Tier — z. B. starkes Modell mit niedrigem Reasoning oder Sonnet/Flash; jeder liefert nur eine kompakte Befund-Tabelle zurück):
    - *Performance-Scout:* Startup, kritische Pfade, RAM/CPU, Build-/Bundle-Größe
    - *UI/UX-Scout:* Screenshots, Viewports, States, Accessibility-/Kontrast-Check, CLI-Hilfe/Fehlerausgaben
    - *Architektur- & Code-Scout:* Vollständige Modulkarte (inkl. Legacy), Shallow-Module/Seams, Naming, SonarQube-/Linter-Stand

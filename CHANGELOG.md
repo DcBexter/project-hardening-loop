@@ -3,6 +3,11 @@
 Alle nennenswerten Änderungen an `project-hardening-loop` werden hier dokumentiert.
 Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die Versionierung folgt [Semantic Versioning](https://semver.org/).
 
+## [1.0.16] - 2026-12-24
+
+### Geändert
+- **Model-Tiering nachgeschärft:** Read-Only-Exploration nutzt bevorzugt das starke Modell mit niedrigem Reasoning-Effort (oder ein schnelles Mittelklasse-Modell wie Sonnet/Flash) statt Haiku/Lite; jede Code-/Doku-Umsetzung (Phase 2) und jedes unabhängige Review (Phase 3) laufen zwingend auf einem starken Modell (niemals Haiku/Mini/Lite).
+
 ## [1.0.15] - 2026-12-24
 
 ### Geändert
