@@ -61,11 +61,14 @@ Ziel: **Keine manuelle Versionsnummern-Pflege** in Quellcode- oder Manifest-Date
 - **Supply-Chain-Sicherheit:** Alle Third-Party-Actions auf **vollständige 40-stellige Commit-SHAs** pinnen (mit Versions-Kommentar, z. B. `@<sha> # v4.2.2`).
 - **Checkout härten:** `persist-credentials: false` bei `actions/checkout`, sofern kein Push benötigt wird.
 - **Keine Script-Injection:** Untrusted Event-Daten (`github.event.issue.title`, PR-Titel, Branch-Namen etc.) niemals direkt per `${{ ... }}` in `run:`-Blöcken interpolieren, sondern über `env:`-Variablen übergeben.
-- **Performance & Zuverlässigkeit:**
-  - `timeout-minutes` für jeden Job setzen.
-  - `concurrency:` mit `cancel-in-progress: true` für PR-/Branch-Workflows (nicht für Release/Deploy).
-  - Dependency- & Build-Caching aktivieren.
+- **Pipeline-Performance & Zuverlässigkeit (Pflichtprüfung):**
+  - Analysiere bestehende Workflow-Laufzeiten (z. B. über `gh run list`, falls verfügbar) und Engpässe.
+  - Dependency- & Compiler-/Build-Caching aktivieren und prüfen (z. B. `actions/cache`, `Swatinem/rust-cache`, `sccache`, npm/pnpm/uv/Go-Cache).
+  - Unabhängige Jobs (Lint, Tests, Build, Security-Scans) parallelisieren statt seriell laufen zu lassen; redundante Doppel-Builds zwischen CI und Release vermeiden.
+  - `paths-ignore` / gezielte Trigger nutzen, damit reine Doku-Änderungen keine schweren Build-Matrizen auslösen.
+  - `timeout-minutes` für jeden Job setzen und `concurrency:` mit `cancel-in-progress: true` für PR-/Branch-Workflows (nicht für Release/Deploy) aktivieren.
   - Matrix-Tests für alle unterstützten Zielsysteme (Linux/Windows/macOS), wo sinnvoll.
+  - **Nachweispflicht:** Dokumentiere im Abschlussbericht und HTML-Report explizit entweder die vorgenommenen Pipeline-Performance-Optimierungen (inkl. Laufzeit-Vergleich/Ersparnis) **oder** das geprüfte Ergebnis *„Pipeline-Performance geprüft — Caching, Parallelisierung, Trigger und Concurrency sind bereits optimal“*.
 - **Qualitäts- & Security-Workflows:**
   - CI: Lint (0 Warnings), Typecheck, Tests, Build, Performance-/Bundle-Budget-Check.
   - Security: Secret-Scanning (z. B. Gitleaks), CodeQL/SAST, Dependency Review (`actions/dependency-review-action`) und Dependabot/Renovate-Konfiguration (`.github/dependabot.yml` inkl. `github-actions`-Ecosystem).

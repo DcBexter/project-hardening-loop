@@ -12,7 +12,7 @@ description: >-
   zur Fehlerfreiheit verbessert, als PR eingereicht und als HTML-Bericht
   dokumentiert werden soll.
 metadata:
-  version: "1.0.11"
+  version: "1.0.12"
 ---
 
 # Project Hardening & Optimization Loop
@@ -45,9 +45,9 @@ Führe einen geschlossenen, **belegbasierten** Optimierungs-Loop über das gesam
 
 ## Ablauf des Loops
 
-### Phase 1: Branch, Baseline & Bestandsaufnahme
+### Phase 1: Branch aktualisieren, Baseline & Bestandsaufnahme
 
-1. Prüfe den Git-Status und lege (falls noch auf dem Default-Branch) einen dedizierten Branch an (z. B. `perf/project-hardening`), damit alle Änderungen sauber über einen Pull Request einfließen.
+1. **Auf neuesten Remote-Stand aktualisieren:** Prüfe `git status` (bei uncommitteten Änderungen zuerst mit dem User klären, nichts überschreiben). Führe `git fetch --all --prune` aus, aktualisiere den Default-Branch auf den neuesten Remote-Stand (`git pull --ff-only`) und lege darauf einen dedizierten Hardening-Branch an (z. B. `perf/project-hardening`) — bzw. bringe einen bereits vorhandenen Arbeitsbranch sauber auf den neuesten Stand, damit Analyse und PR niemals auf veraltetem Code basieren.
 2. Erfasse Projektstruktur, Tech-Stack, Zielplattformen, Build-/Test-Kommandos, GitHub-Workflows (`.github/workflows/*`), Repo-Konfigurationen und bestehende Qualitäts-Tools.
 3. Erstelle eine messbare **Baseline** (vor der ersten Code-Änderung) — **parallel als Audit-Schwarm** (4 gleichzeitige Read-Only-Scouts, bevorzugt auf kleinen/schnellen Modellen; jeder liefert nur eine kompakte Befund-Tabelle zurück):
    - *Performance-Scout:* Startup, kritische Pfade, RAM/CPU, Build-/Bundle-Größe
