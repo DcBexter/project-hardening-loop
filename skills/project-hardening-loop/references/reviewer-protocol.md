@@ -18,7 +18,7 @@ Wenn der Harness parallele Subagents unterstützt, starte **drei unabhängige Re
    - Verifiziert 0 Warnings in SonarQube / lokalen Lintern und prüft, dass keine unberechtigten Suppressions (`NOSONAR`, `eslint-disable`, `#[allow(...)]`) eingeschmuggelt wurden.
 3. **Reviewer C — Security, Datenschutz, Auto-Versionierung & CI/CD**
    - Verifiziert Secret-Scan (Working Tree + Git-History), Dependency-Audits, OWASP-Checks und Datenschutz (keine ungefragte Telemetrie, keine PII in Logs, transparente Netzwerkverbindungen).
-   - Verifiziert automatische Release-Versionierung und GitHub-Workflow-Hardening (SHA-Pinning, minimale `permissions`, Injection-Schutz, Repo-Settings).
+   - Verifiziert automatische Release-Versionierung, **CI/CD-Pipeline-Performance** (Caching, Parallelisierung, Trigger, Concurrency — optimiert oder explizit als optimal nachgewiesen) und GitHub-Workflow-Hardening (SHA-Pinning, minimale `permissions`, Injection-Schutz, Repo-Settings).
 
 *Fallback bei Harnesses ohne Subagent-Unterstützung:* Führe alle drei Prüflinsen nacheinander als explizit abgetrennte, skeptische Prüfphase durch, in der jeder Punkt der Checkliste gegen reale Datei-Reads und frisch ausgeführte Kommandos verifiziert wird.
 

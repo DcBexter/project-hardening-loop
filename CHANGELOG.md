@@ -3,6 +3,12 @@
 Alle nennenswerten Änderungen an `project-hardening-loop` werden hier dokumentiert.
 Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die Versionierung folgt [Semantic Versioning](https://semver.org/).
 
+## [1.0.12] - 2026-12-24
+
+### Hinzugefügt
+- Phase 1 aktualisiert vor jeder Analyse den Default-/Arbeitsbranch per `git fetch --all --prune` und `git pull --ff-only` auf den neuesten Remote-Stand.
+- Verpflichtende **CI/CD-Pipeline-Performance-Prüfung** (Caching, Parallelisierung, Trigger, Concurrency) inkl. Pflicht-Befund im HTML-Report (Optimierung oder expliziter „bereits optimal“-Nachweis) und Reviewer-C-Prüfung.
+
 ## [1.0.11] - 2026-12-24
 
 ### Geändert

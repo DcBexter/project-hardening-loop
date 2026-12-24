@@ -46,7 +46,7 @@ Am Ende des Loops (nach `CONVERGED`) erzeugt der Agent einen **eigenständigen, 
    - Secret-Scan-Ergebnis (Working Tree + Git-History).
    - Dependency- & SAST-Audit-Ergebnis.
    - Datenschutz-Matrix (Telemetrie, externe Netzwerkverbindungen, PII in Logs, lokale Speicherung, Transparenz).
-   - Zusammenfassung der automatischen Release-Pipeline & GitHub-Workflow-Härtung (SHA-Pinning, `permissions`, Caching, Matrix, Repo-Settings).
+   - Zusammenfassung der automatischen Release-Pipeline, GitHub-Workflow-Härtung (SHA-Pinning, `permissions`, Repo-Settings) **sowie verpflichtender Befund zur CI/CD-Pipeline-Performance** (Laufzeit-Optimierungen durch Caching/Parallelisierung/Trigger Vorher→Nachher **oder** expliziter Nachweis, dass die Pipeline bereits optimal aufgestellt ist).
 
 6. **Verifizierte Reviewer-Checkliste**
    - Vollständige Tabelle aller Maßnahmen (`ID | Bereich | Maßnahme | Geänderte Dateien | Beleg | Reviewer-Status | Notiz`), optional filterbar nach Bereich (Performance, UI/UX, Code/Sonar, Security, Privacy, Release/CI).
