@@ -70,8 +70,8 @@ Lade die jeweilige Referenzdatei **bevor** du den Bereich bearbeitest. Starte f�
    - Prüfe und verbessere Datenschutz (Datenminimierung, keine unnötige Telemetrie, keine PII in Logs, Transparenz).
    - Stelle Versionierung auf automatische Release-Pipeline um (kein manuelles Nummern-Pflegen).
 3. **Architektur (Deep Modules), Codequalität, Prinzipien & SonarQube (Zero-Warning-Gate)** → Lies [`references/code-quality-and-sonarqube.md`](references/code-quality-and-sonarqube.md).
-   - Prüfe das **gesamte Repository** (inkl. selten geänderter Legacy-Module) priorisiert nach Impact und verwandle flache Pass-Through-Module in **tiefe Module** mit klaren Seams (Deletion-Test, Leverage, Locality, Replace-don't-layer-Tests am Interface).
-   - Refaktoriere nach KISS, DRY, SOLID, YAGNI, klarer Formatierung und intentionsklarer Benennung (jeder Bezeichner beschreibt exakt, was er tut).
+   - Prüfe das **gesamte Repository** (inkl. selten geänderter Legacy-Module) priorisiert nach Impact und verwandle flache Pass-Through-Module in **tiefe Module** mit klaren Seams (Deletion-Test, Leverage, Locality).
+   - Vereinheitliche **Domänen-Vokabular & API-Pfade** (ein Konzept = ein Name überall), reduziere Code auf das **einfachste, kürzeste Maß** bei voller Klarheit (KISS, DRY, SOLID, YAGNI) und behalte nur **sinnvolle Verhaltens-Tests** am Interface (kein Coverage-Theater).
    - Konfiguriere SonarQube mit strengem Quality Gate und behebe alle Issues, bis **0 Warnings / 0 Bugs / 0 Vulnerabilities / 0 Code Smells** verbleiben.
 
 **Completion Criterion Phase 2:** Alle offenen Findings der aktuellen Iteration sind behoben, Build & Test-Suite sind grün, und zu jeder Änderung liegt ein prüfbarer Beleg im Arbeitsprotokoll vor.

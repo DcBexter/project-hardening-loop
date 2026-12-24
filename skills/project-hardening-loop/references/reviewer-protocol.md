@@ -12,7 +12,8 @@ Wenn der Harness parallele Subagents unterstützt, starte **drei unabhängige Re
    - Prüft alle Performance-Behauptungen (reproduziert Benchmarks/Build-Größen, sucht nach übersehenen Bottlenecks, Memory-Leaks, Cross-Platform-Risiken).
    - Prüft alle UI/UX-Belege (Screenshots, DOM/Accessibility-Checks, CLI-Transkripte, Viewports, States, Console-Errors) und führt stichprobenartig eigene Tests aus.
 2. **Reviewer B — Architektur (Deep Modules), Codequalität & SonarQube**
-   - Prüft Deep-Module-Architektur über das gesamte Repo inkl. Legacy-Bereichen (wurden Shallow-Module/Pass-Throughs konsolidiert, Seams sauber gesetzt, unnötige Ein-Adapter-Indirektionen vermieden, Tests am Interface statt an Internals ausgerichtet?), Naming, Lesbarkeit, KISS/DRY/SOLID/YAGNI und Diff-Qualität.
+   - Prüft Deep-Module-Architektur über das gesamte Repo inkl. Legacy-Bereichen (wurden Shallow-Module/Pass-Throughs konsolidiert, Seams sauber gesetzt, unnötige Ein-Adapter-Indirektionen vermieden?), **einheitliches Domänen-Vokabular & konsistente API-Linie**, **minimalen/einfachen Code ohne Boilerplate**, Naming, Lesbarkeit, KISS/DRY/SOLID/YAGNI und Diff-Qualität.
+   - Prüft die Test-Suite gezielt auf **Wert statt Coverage-Theater** (echte Verhaltens-Tests am Interface; keine trivialen Alibi- oder reinen Mock-Spiegeltests).
    - Verifiziert 0 Warnings in SonarQube / lokalen Lintern und prüft, dass keine unberechtigten Suppressions (`NOSONAR`, `eslint-disable`, `#[allow(...)]`) eingeschmuggelt wurden.
 3. **Reviewer C — Security, Datenschutz, Auto-Versionierung & CI/CD**
    - Verifiziert Secret-Scan (Working Tree + Git-History), Dependency-Audits, OWASP-Checks und Datenschutz (keine ungefragte Telemetrie, keine PII in Logs, transparente Netzwerkverbindungen).

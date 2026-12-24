@@ -2,14 +2,17 @@
 
 ---
 
-## 1. Lesbarkeit & sprechende Benennung
+## 1. Lesbarkeit, einheitliches Domänen-Vokabular & minimaler Code
 
 Prüfe jede Datei systematisch auf Verständlichkeit ohne Kontext-Raten:
 
+- **Einheitliches Domänen-Vokabular (Ubiquitous Language):** Jeder fachliche Begriff heißt im gesamten Projekt **überall gleich** — in API-Pfaden/Routen, CLI-Flags, Typen, Funktions-/Variablennamen, Fehlermeldungen, UI-Texten und Doku (z. B. nicht an einer Stelle `user`, an der nächsten `account` und in der dritten `member` für dasselbe Konzept).
+- **Einheitliche Linie bei APIs & Patterns:** Alle API-Pfade, Request-/Response-Formate, Fehlerstrukturen, Statuscodes und internen Konventionen folgen genau **einer** konsistenten Linie statt gemischter Stile aus verschiedenen Entwicklungsphasen.
 - **Intention-Revealing Names:** Variablen, Funktionen, Klassen, Typen, Dateien und Config-Keys heißen exakt nach dem, was sie fachlich oder technisch tun.
   - Booleans lesen sich als Prädikat (`isValid`, `hasPermission`, `shouldRetry`).
   - Funktionen starten mit einem präzisen Verb, das den Effekt klar benennt (`parseInvoiceDate`, `fetchActiveUsers`, `calculateNetTotal`), statt generischer Namen wie `handleData`, `process`, `doStuff`, `tmp`, `x`.
   - Veraltete Namen nach Refactorings konsequent umbenennen, damit Name und Implementierung nie auseinanderlaufen.
+- **So wenig Codezeilen wie möglich (bei voller Klarheit):** Weniger Code bedeutet weniger Bugs und geringere kognitive Last. Entferne Boilerplate, redundante Wrapper, unnötige Zwischenschichten und aufgeblähte Hilfskonstrukte — schreibe die einfachste, kürzeste Lösung, die ein Mensch sofort versteht (kein Code-Golf auf Kosten der Lesbarkeit).
 - **Konsistente Formatierung:** Automatischen Formatter (Prettier, Biome, Ruff, `gofmt`, `rustfmt`, `dart format`, `clang-format` etc.) konfigurieren und über das gesamte Projekt anwenden; Format-Check in CI erzwingen.
 - **Flacher, klarer Kontrollfluss:** Early Returns / Guard Clauses statt tiefer Verschachtelung; kurze, fokussierte Funktionen mit einer klaren Verantwortung; magische Zahlen/Strings in benannte Konstanten überführen.
 - **Kommentare mit Mehrwert:** Code erklärt das *Was*; Kommentare erklären nur das *Warum* (Invarianten, Trade-offs, externe Workarounds). Auskommentierten Totcode und veraltete Kommentare entfernen.
@@ -44,9 +47,10 @@ Klassifiziere Abhängigkeiten vor dem Deepening:
 
 **Seam-Disziplin:** *Ein Adapter = hypothetischer Seam (unnötige Indirektion); zwei Adapter (z. B. Produktion + Test) = echter Seam.* Interne Seams bleiben privat in der Implementierung.
 
-### Testbarkeit & Test-Strategie (Replace, Don't Layer)
+### Testbarkeit & Test-Strategie (Wert statt Coverage-Theater)
 - **Abhängigkeiten injizieren** statt im Modul hart zu instanziieren; **Ergebnisse zurückgeben** statt stille Seiteneffekte zu mutieren; **kleine Interface-Fläche** halten.
-- **Das Interface ist die Test-Oberfläche:** Tests prüfen beobachtbares Verhalten am Interface (nicht internen Zustand), sodass sie interne Refactorings überleben.
+- **Das Interface ist die Test-Oberfläche:** Tests prüfen beobachtbares Verhalten, kritische Invarianten, Edge Cases und Regressionsrisiken am Interface (nicht internen Zustand), sodass sie interne Refactorings überleben.
+- **Kein Coverage-Theater:** Schreibe und behalte **nur sinnvolle Tests** mit echtem Schutzwert. Entferne Alibi-Tests, die nur einen Coverage-Report glücklich machen (triviale Getter/Setter-Tests, Tautologien, übermockte Tests, die lediglich die Implementierung Zeile für Zeile nachspielen).
 - **Ersetzen statt schichten:** Alte Unit-Tests für aufgelöste Shallow-Module löschen, sobald Verhaltens-Tests am neuen Deep-Module-Interface die Abdeckung übernehmen.
 
 ---
@@ -80,7 +84,7 @@ Wende diese Prinzipien pragmatisch an (Lesbarkeit und Einfachheit gehen vor kün
    - Security Hotspots Reviewed: `100 %`
    - Code Smells / Warnings: `0`
    - Duplicated Lines Density: `< 3 %`
-   - Coverage auf neuem/geändertem Code: `>= 80 %` (oder strenger, falls im Projekt üblich)
+   - Aussagekräftige Verhaltens-Testabdeckung für Kernlogik und kritische Pfade (Qualität vor künstlichem Coverage-Padding)
    - Kognitive Komplexität pro Funktion niedrig halten (Ziel `<= 15`).
 3. Integriere den SonarQube-Scan in den GitHub-Workflow (inkl. Quality-Gate-Wait `sonar.qualitygate.wait=true`, sodass PRs/Builds bei jedem Issue rot werden).
 
