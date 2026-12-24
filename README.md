@@ -71,4 +71,4 @@ Fokus: maximale Performance auf allen Zielsystemen, klares UI/UX mit realen Test
 
 ---
 
-[MIT-Lizenz](LICENSE) · [Fehler melden](../../issues) · [Sicherheitslücke melden](SECURITY.md) · [Mitentwickeln](CONTRIBUTING.md)
+[MIT-Lizenz](LICENSE) · [Fehler melden](../../issues) · [Sicherheitslücke melden](SECURITY.md) · [Mitentwickeln](CONTRIBUTING.md) · [Weitere Programme](https://dcbexter.github.io)
