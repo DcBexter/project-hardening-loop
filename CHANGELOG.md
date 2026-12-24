@@ -3,6 +3,11 @@
 Alle nennenswerten Änderungen an `project-hardening-loop` werden hier dokumentiert.
 Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die Versionierung folgt [Semantic Versioning](https://semver.org/).
 
+## [1.0.11] - 2026-12-24
+
+### Geändert
+- Phase 5 so umgestellt, dass erst der Pull Request erstellt und danach der HTML-Abschlussbericht mit prominentem, klickbarem PR-Link generiert und automatisch im Browser des Users geöffnet wird.
+
 ## [1.0.10] - 2026-12-24
 
 ### Hinzugefügt

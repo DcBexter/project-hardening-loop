@@ -12,7 +12,7 @@ description: >-
   zur Fehlerfreiheit verbessert, als PR eingereicht und als HTML-Bericht
   dokumentiert werden soll.
 metadata:
-  version: "1.0.10"
+  version: "1.0.11"
 ---
 
 # Project Hardening & Optimization Loop
@@ -113,17 +113,18 @@ Prüfe das Reviewer-Ergebnis:
 
 ### Phase 5: Pull Request & HTML-Abschlussbericht erstellen
 
-Erst wenn Phase 4 `CONVERGED` erreicht hat:
+Erst wenn Phase 4 `CONVERGED` erreicht hat (Reihenfolge einhalten, damit der HTML-Report den echten klickbaren PR-Link enthält):
 
-1. **HTML-Abschlussbericht generieren** → Lies [`references/html-report.md`](references/html-report.md).
-   - Erstelle einen eigenständigen, offline-fähigen Single-File-HTML-Report (z. B. `hardening-report.html` im Artifact-/Report-Verzeichnis, **nicht** in den PR committen, außer ausdrücklich gewünscht) mit allen Vorher→Nachher-Verbesserungen, eingebetteten Screenshots, Benchmark-Vergleichen, SonarQube-/Security-/Privacy-Nachweisen und der verifizierten Reviewer-Checkliste.
-2. **Sauberer Arbeitsbaum:** Stelle sicher, dass keine temporären Dateien, Logs oder lokale Artefakte (wie `hardening-ledger.md` oder `hardening-report.html`) im Git-Diff liegen.
-3. **Commit-Hygiene & Changelog prüfen (Commit-für-Commit reviewbar):** Prüfe `git log <default-branch>..HEAD --stat`. Jeder Commit deckt genau ein klares Thema ab (Conventional Commits, z. B. `refactor: remove dead ...`, `perf: ...`, `feat(ux): ...`, `fix(security): ...`, `ci: ...`), ist für sich nachvollziehbar und **nicht** zu einem riesigen Sammel-Commit zusammengefasst. Falls das Projekt eine `CHANGELOG.md` pflegt (und sie nicht erst durch die Release-Pipeline generiert wird), aktualisiere den `Unreleased`-Abschnitt sauber und lesbar. Falls noch uncommittete Änderungen oder gemischte Arbeitsstände liegen, sauber nach Themen aufteilen (z. B. per `git add -p` / getrennten Commits).
-4. **Push & PR-Erstellung:** Pushe den Branch zum Remote und erstelle einen Pull Request gegen den Default-Branch (z. B. via `gh pr create` oder GitHub-Tool).
+1. **Sauberer Arbeitsbaum:** Stelle sicher, dass keine temporären Dateien, Logs oder lokale Artefakte (wie `hardening-ledger.md` oder `hardening-report*.html`) im Git-Diff liegen.
+2. **Commit-Hygiene & Changelog prüfen (Commit-für-Commit reviewbar):** Prüfe `git log <default-branch>..HEAD --stat`. Jeder Commit deckt genau ein klares Thema ab (Conventional Commits, z. B. `refactor: remove dead ...`, `perf: ...`, `feat(ux): ...`, `fix(security): ...`, `ci: ...`), ist für sich nachvollziehbar und **nicht** zu einem riesigen Sammel-Commit zusammengefasst. Falls das Projekt eine `CHANGELOG.md` pflegt (und sie nicht erst durch die Release-Pipeline generiert wird), aktualisiere den `Unreleased`-Abschnitt sauber und lesbar. Falls noch uncommittete Änderungen oder gemischte Arbeitsstände liegen, sauber nach Themen aufteilen (z. B. per `git add -p` / getrennten Commits).
+3. **Push & PR-Erstellung:** Pushe den Branch zum Remote und erstelle einen Pull Request gegen den Default-Branch (z. B. via `gh pr create` oder GitHub-Tool). Notiere die erstellte **PR-URL** und **PR-Nummer**.
    - Der PR-Body enthält die vollständige Übersicht aus dem Abschlussbericht — inkl. einer kurzen **Commit-Übersicht** (welcher Commit welche Änderung enthält, damit man den PR sauber Commit für Commit durchgehen kann), Vorher/Nachher-Belegen für Performance & UI/UX, 0-Warning-Nachweis, Security-/Privacy-Ergebnissen, verifizierter Reviewer-Checkliste und ggf. offenen manuellen Schritten.
-5. **Fallback bei fehlendem Remote-Zugriff:** Falls Push oder PR-Erstellung technisch blockiert sind (fehlende Auth/Rechte/kein Remote), lass alle Commits sauber auf dem lokalen Branch liegen, gib den fertigen PR-Titel, den PR-Body sowie die exakten Befehle (`git push -u origin <branch>` und `gh pr create ...`) aus und markiere die PR-Erstellung im Abschlussbericht unter **Offene manuelle Schritte**.
+4. **Fallback bei fehlendem Remote-Zugriff:** Falls Push oder PR-Erstellung technisch blockiert sind (fehlende Auth/Rechte/kein Remote), lass alle Commits sauber auf dem lokalen Branch liegen, gib den fertigen PR-Titel, den PR-Body sowie die exakten Befehle (`git push -u origin <branch>` und `gh pr create ...`) aus und markiere die PR-Erstellung im Abschlussbericht unter **Offene manuelle Schritte**.
+5. **HTML-Abschlussbericht generieren & automatisch im Browser öffnen** → Lies [`references/html-report.md`](references/html-report.md).
+   - Erstelle den eigenständigen, offline-fähigen Single-File-HTML-Report (z. B. `<tmpdir>/hardening-report-<timestamp>.html`, **nicht** in den PR committen) mit prominentem, **klickbarem Link zum erstellten Pull Request**, allen Vorher→Nachher-Verbesserungen, eingebetteten Screenshots, Benchmark-Vergleichen, SonarQube-/Security-/Privacy-Nachweisen und der verifizierten Reviewer-Checkliste.
+   - **Automatisch präsentieren:** Öffne den generierten HTML-Report zum Abschluss automatisch im Browser des Users (`start "" "<pfad>"` unter Windows, `open "<pfad>"` unter macOS, `xdg-open "<pfad>"` unter Linux; nur in reinen Headless-/SSH-Umgebungen stattdessen den Pfad klar ausgeben).
 
-**Completion Criterion Phase 5:** Self-contained HTML-Report existiert und ist geprüft (alle Screenshots/Metriken eingebettet, keine Platzhalter); Pull Request existiert mit URL und vollständigem Bericht (oder lokaler Branch + fertige PR-Beschreibung + exakter Befehl bei fehlendem Remote-Zugriff).
+**Completion Criterion Phase 5:** Pull Request existiert mit URL und vollständigem Bericht (oder lokaler Branch + fertige PR-Beschreibung + exakter Befehl bei fehlendem Remote-Zugriff); self-contained HTML-Report enthält den klickbaren PR-Link, ist geprüft (alle Screenshots/Metriken eingebettet, keine Platzhalter) und wurde automatisch im Browser geöffnet.
 
 ---
 

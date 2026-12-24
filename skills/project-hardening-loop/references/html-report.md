@@ -15,8 +15,8 @@ Am Ende des Loops (nach `CONVERGED`) erzeugt der Agent einen **eigenständigen, 
 
 ## Pflicht-Sektionen im HTML-Report
 
-1. **Header & KPI-Übersicht**
-   - Projektname, Branch, PR-Link, Datum, Anzahl der Loop-Iterationen bis `CONVERGED`.
+1. **Header, PR-Link & KPI-Übersicht**
+   - Projektname, Branch, **prominenter klickbarer Link zum erstellten Pull Request** (`<a href="https://github.com/..." target="_blank" rel="noopener noreferrer">Pull Request #... öffnen</a>`, oder bei fehlendem Remote-Zugriff die exakten Push-/PR-Befehle), Datum, Anzahl der Loop-Iterationen bis `CONVERGED`.
    - Status-Kacheln (KPI Cards) mit klaren Deltas:
      - Performance-Gewinn (z. B. Startup `-48 %`, p95 `-62 %`, Bundle `-35 %`)
      - SonarQube / Linter: `Vorher X → Nachher 0 Warnings`
@@ -56,7 +56,8 @@ Am Ende des Loops (nach `CONVERGED`) erzeugt der Agent einen **eigenständigen, 
 
 ---
 
-## Verifikation & Öffnen des HTML-Reports
+## Verifikation & automatisches Öffnen im Browser
 
-- Prüfe den generierten Report (alle Base64-Bilder nicht leer, keine Platzhalter wie `TODO`/`TBD`, keine externen Asset-/CDN-URLs).
-- Speichere die Datei im OS-Temp- oder Artifact-Verzeichnis (z. B. `<tmpdir>/hardening-report-<timestamp>.html`), damit sie nicht im Repo landet, öffne sie direkt für den User (`start <pfad>` unter Windows, `open <pfad>` unter macOS, `xdg-open <pfad>` unter Linux) und gib den absoluten Pfad im Abschlussbericht an.
+- Prüfe den generierten Report (alle Base64-Bilder nicht leer, klickbarer PR-Link gesetzt, keine Platzhalter wie `TODO`/`TBD`, keine externen Asset-/CDN-URLs).
+- Speichere die Datei im OS-Temp- oder Artifact-Verzeichnis (z. B. `<tmpdir>/hardening-report-<timestamp>.html`), damit sie nicht im Repo landet.
+- **Präsentiere den Report automatisch im Browser** (`start "" "<pfad>"` unter Windows, `open "<pfad>"` unter macOS, `xdg-open "<pfad>"` unter Linux — bzw. im integrierten Browser des Harnesses, falls lokal verfügbar) und gib den absoluten Pfad zusätzlich im Abschlussbericht an.
