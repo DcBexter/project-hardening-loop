@@ -22,7 +22,7 @@ Für Antigravity, Claude Code, Codex CLI und Cursor — kostenlos, offline-fähi
 5. **Security-Review-Loop & Secret-Scanning:** Code + komplette Git-History nach Secrets durchsuchen, Dependency-/OWASP-Checks, GitHub-Workflow-Hardening (SHA-Pinning, Least Privilege, Injection-Schutz) und Repo-Settings.
 6. **Datenschutz (Privacy by Design):** Datenminimierung, keine ungefragte Telemetrie, keine PII in Logs, sichere lokale Speicherung und klare Transparenz über ausgehende Verbindungen.
 7. **Automatische Release-Versionierung:** Pipeline-gestützte Versionierung statt manueller Nummern-Pflege.
-8. **Schwarm-Parallelisierung, Token-Effizienz & unabhängiges Review:** Wo möglich arbeitet der Agent mit einem Schwarm spezialisierter Subagents parallel (4 Baseline-Scouts auf kleinen/schnellen Modellen, disjunkte Optimierungs-Worker mit delegierbaren Explorations-Subagents, 3 unabhängige Reviewer) und hält die Hauptsession über kompakte Übergaben schlank; bei `CONVERGED` entstehen ein Commit-für-Commit reviewbarer PR (sauber getrennte atomare Commits statt Mega-Commit) und ein eigenständiger Single-File-HTML-Report mit eingebetteten Vorher→Nachher-Screenshots und Benchmarks.
+8. **Dünner Koordinator, Schwarm-Parallelisierung & Token-Effizienz:** Die Hauptsession orchestriert nur und implementiert nicht selbst — alle Scans (kleine/schnelle Modelle), disjunkten Optimierungs-Implementierungen, 3 unabhängigen Reviews und der HTML-Report laufen in spezialisierten Schwarm-Workern mit eigenem Kontext; bei `CONVERGED` entstehen ein Commit-für-Commit reviewbarer PR und ein offline-fähiger Single-File-HTML-Report mit eingebetteten Vorher→Nachher-Screenshots und Benchmarks.
 
 ## Installieren
 

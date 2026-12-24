@@ -3,6 +3,11 @@
 Alle nennenswerten Änderungen an `project-hardening-loop` werden hier dokumentiert.
 Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die Versionierung folgt [Semantic Versioning](https://semver.org/).
 
+## [1.0.14] - 2026-12-24
+
+### Geändert
+- Strikte **Thin-Coordinator-Regel**: Sobald der Harness Subagents/Schwarm-Worker unterstützt, implementiert die Hauptsession nicht selbst, sondern delegiert alle Scans, Implementierungen, Tests, Reviews und die HTML-Report-Generierung an Worker mit eigenem frischem Kontext, um das Hauptkontextfenster klein zu halten.
+
 ## [1.0.13] - 2026-12-24
 
 ### Hinzugefügt

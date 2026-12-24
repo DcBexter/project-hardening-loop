@@ -12,7 +12,7 @@ description: >-
   zur Fehlerfreiheit verbessert, als PR eingereicht und als HTML-Bericht
   dokumentiert werden soll.
 metadata:
-  version: "1.0.13"
+  version: "1.0.14"
 ---
 
 # Project Hardening & Optimization Loop
@@ -27,10 +27,11 @@ Führe einen geschlossenen, **belegbasierten** Optimierungs-Loop über das gesam
 
 ## Grundregeln für jeden Durchlauf
 
-- **Schwarm statt Seriell (Parallelisierung):** Nutze, wann immer dein Harness parallele Subagents, Worker oder Agent-Teams unterstützt, einen **Schwarm spezialisierter Agents** statt serieller Abarbeitung:
-  - *Read-Only-Phasen (Phase 1 Baseline & Phase 3 Review):* Immer parallel ausfächern — ein Spezialist pro Dimension.
-  - *Schreib-Phasen (Phase 2 Optimierung):* Unabhängige Aufgaben mit **disjunkter Datei-Ownership** (oder isolierten Worktrees/Branches) parallel bearbeiten; der Koordinator integriert danach und verifiziert Build, Tests und Benchmarks gemeinsam.
-  - *Serieller Fallback:* Falls der Harness keine parallelen Agents unterstützt, arbeite dieselben Rollen-Linsen nacheinander ab.
+- **Dünner Koordinator — Hauptsession implementiert nicht selbst (Schwarm-Pflicht):** Sobald dein Harness Subagents, Schwarm-Worker oder Agent-Teams unterstützt, agiert die **Hauptsession strikt als schlanker Orchestrator**:
+  - *Alles Schwere delegieren:* Baseline-Scouts (Phase 1), **alle Code-, Performance-, UI/UX-, Security-, SonarQube- und CI-Implementierungen** (Phase 2), unabhängige Reviews (Phase 3) sowie die HTML-Report-Generierung (Phase 5) laufen in spezialisierten **Schwarm-Workern / Subagents** mit eigenem frischem Kontext — **nicht** direkt in der Hauptsession.
+  - *Was in der Hauptsession bleibt:* Nur Aufgabenverteilung (disjunkte Datei-Ownership / isolierte Worktrees), Entgegennahme kompakter Kurzberichte (Metriken, Commit-Hashes, Belegpfade), finale Integration/Verifikation, Konvergenz-Entscheidung und PR-Eröffnung. Keine langen Datei-Reads, keine großen Edits und keine Roh-Logs in der Hauptsession!
+  - *Parallelisierung:* Read-Only-Phasen (Phase 1 & 3) immer parallel ausfächern; in Phase 2 alle Worker mit disjunkter Datei-Ownership parallel starten und nur geteilte Dateien/Seams nacheinander delegieren.
+  - *Serieller Fallback:* Nur wenn der Harness überhaupt keine Subagents/Worker unterstützt, arbeitet die Hauptsession die Rollen selbst seriell ab.
 - **Token- & Kontext-Effizienz (Model-Tiering):** Halte die Hauptsession und alle Worker-Kontexte konsequent schlank:
   - *Kleine/schnelle Modelle für Exploration:* Delegiere breite Read-Only-Exploration (Codebase-Mapping, Dateisuchen, Log-/Linter-/SonarQube-Auswertungen, Secret-Scans, Dependency-Inventare) an leichtgewichtige Subagents (z. B. Flash / Haiku / Mini / Lite, je nach Harness). Auch Schwarm-Worker dürfen für eigene breite Suchen kurzlebige Explorations-Subagents auf kleinen Modellen spawnen.
   - *Starke Modelle für Entscheidungen:* Reserviere große Modelle für Architektur-Design (Deep Modules/Seams), komplexe Performance-/Security-Fixes, UI/UX-Urteile und das unabhängige Review.
@@ -60,9 +61,11 @@ Führe einen geschlossenen, **belegbasierten** Optimierungs-Loop über das gesam
 
 ---
 
-### Phase 2: Tiefen-Audit & Optimierung (Schwarm-Execution nach Priorität)
+### Phase 2: Tiefen-Audit & Optimierung (Schwarm-Delegation nach Priorität)
 
-Lade die jeweilige Referenzdatei **bevor** du den Bereich bearbeitest. **Delete-First gilt vor jedem Umbau — aber bei striktem Funktionalitätserhalt:** Entferne zuerst Totcode, ungenutzte Dependencies/Exports/Assets, redundante Wrapper, spekulative Abstraktionen und Alibi-Tests, ohne irgendein echtes Feature oder beobachtbares Verhalten zu beschädigen. Starte für Bereiche mit **disjunkten Dateien** parallele Worker-Agents (z. B. CI/GitHub-Workflows parallel zu UI/UX und Backend-Performance) und sequenziere nur Änderungen, die dieselben Dateien oder geteilte Seams berühren:
+**Delegations-Pflicht:** Die Hauptsession zerlegt die offenen Befunde aus `hardening-ledger.md` in klare, disjunkte Arbeitspakete (jeweils mit fester Datei-Ownership und eigener Referenzdatei) und **übergibt die Implementierung vollständig an spezialisierte Schwarm-Worker** — jeder Worker liest seine Referenzdatei selbst, führt seine Tests/Benchmarks aus, erstellt seinen atomaren Commit und meldet nur eine kompakte Zusammenfassung zurück.
+
+**Delete-First gilt für jeden Worker vor jedem Umbau — bei striktem Funktionalitätserhalt:** Entferne zuerst Totcode, ungenutzte Dependencies/Exports/Assets, redundante Wrapper, spekulative Abstraktionen und Alibi-Tests, ohne irgendein echtes Feature oder beobachtbares Verhalten zu beschädigen. Starte Worker mit **disjunkten Dateien** parallel (z. B. CI/GitHub-Workflows parallel zu UI/UX und Backend-Performance) und sequenziere nur Pakete, die dieselben Dateien oder geteilte Seams berühren:
 
 1. **Performance & UI/UX (höchste Priorität)** → Lies [`references/performance-and-ux.md`](references/performance-and-ux.md).
    - Optimiere Engpässe messbar auf allen relevanten Systemen/Umgebungen.
