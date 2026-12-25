@@ -13,7 +13,7 @@ description: >-
   zur Fehlerfreiheit verbessert, als PR eingereicht und als HTML-Bericht
   dokumentiert werden soll.
 metadata:
-  version: "1.0.20"
+  version: "1.1.0"
 ---
 
 # Project Hardening & Optimization Loop

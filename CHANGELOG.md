@@ -3,7 +3,7 @@
 Alle nennenswerten Änderungen an `project-hardening-loop` werden hier dokumentiert.
 Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die Versionierung folgt [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.1.0] - 2026-12-25
 
 ### Geändert
 - **Node.js:** Der Installer braucht jetzt mindestens Version 22, weil Node 20 seit April 2026 keine Updates mehr erhält.
