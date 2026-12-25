@@ -4,6 +4,7 @@
 
 1. **Reviewer A — Performance & UI/UX**
    - Prüft alle Performance-Behauptungen (reproduziert Benchmarks/Build-Größen, verifiziert ausdrücklich, dass gegen den **echten Release-/Produktions-Build** statt Debug-/Test-Profil gemessen wurde, sucht nach übersehenen Bottlenecks, Memory-Leaks und Cross-Platform-Risiken).
+   - Misst parallel zu B und C, daher alt und neu abwechselnd und mit Kontrolle alt/alt. Geht der Unterschied im Rauschen unter, zählt nur ein lastunabhängiger Beleg (z. B. Größe, Anzahl Module oder Aufrufe).
    - Prüft alle UI/UX-Belege (Screenshots, DOM/Accessibility-Checks, CLI-Transkripte, Viewports, States, Console-Errors) und führt stichprobenartig eigene Tests aus.
 2. **Reviewer B — Architektur (Deep Modules), Codequalität & SonarQube**
    - Prüft **Delete-First & Code-Reduktion bei vollem Funktionalitätserhalt** (Totcode, ungenutzte Dependencies, Wrapper und Boilerplate entfernt, kein Feature oder Edge Case verloren, geht es noch einfacher?).
