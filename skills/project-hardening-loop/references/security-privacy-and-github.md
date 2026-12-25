@@ -12,7 +12,7 @@
 2. Prüfe `.gitignore`, `.dockerignore` und Paket-Publish-Ignore-Listen, damit lokale Secrets, Keys und Builds nie eingecheckt oder veröffentlicht werden.
 3. **Bei gefundenen Secrets:**
    - Secret sofort aus dem Code entfernen (ohne den Klartextwert zu loggen oder zu wiederholen) und durch sichere Umgebungsvariablen / Secret-Store ersetzen.
-   - Im Abschlussbericht prominent markieren, dass das geleakte Secret **sofort beim Provider rotiert** und ggf. aus der Git-History bereinigt werden muss (keine History-Rewrites ohne explizite Freigabe des Users). Schlage Rotation und History-Bereinigung als `EXTERNAL_ACTION_REQUIRED` vor, das Entfernen aus dem Code nicht.
+   - Im Kurzbericht prominent markieren, dass das geleakte Secret **sofort beim Provider rotiert** und ggf. aus der Git-History bereinigt werden muss (keine History-Rewrites ohne explizite Freigabe des Users). Schlage Rotation und History-Bereinigung als `EXTERNAL_ACTION_REQUIRED` vor, das Entfernen aus dem Code nicht.
 
 ### Anwendungs- & Dependency-Sicherheit
 

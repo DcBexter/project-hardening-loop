@@ -1,6 +1,6 @@
 # Self-Contained HTML-Abschlussbericht — Spezifikation
 
-Erzeuge aus dem Arbeitsprotokoll einen **eigenständigen, lokal direkt im Browser öffenbaren HTML-Bericht** unter `<tmpdir>/hardening-report-<timestamp>.html` (OS-Temp- oder Artifact-Verzeichnis, **nicht** in den Git-PR committen, sofern der User es nicht ausdrücklich wünscht).
+Erzeuge aus dem Arbeitsprotokoll einen **eigenständigen, lokal direkt im Browser öffenbaren HTML-Bericht** unter `<tmpdir>/hardening-report-<timestamp>.html` (OS-Temp- oder Artifact-Verzeichnis, **nicht** in den Git-PR committen, sofern der User es nicht ausdrücklich wünscht; dann ohne offene Security-Punkte).
 
 ---
 
