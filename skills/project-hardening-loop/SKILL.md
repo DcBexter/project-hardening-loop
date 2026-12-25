@@ -41,6 +41,7 @@ Führe einen geschlossenen, **belegbasierten** Optimierungs-Loop über das gesam
   - *Pflicht:* **Secrets nur redigiert:** Werte gelangen nie in Ausgaben, Logs, Berichte oder den Modell-Kontext; erlaubt sind nur Dateipfad, Zeile, Commit-Hash und Regel-ID.
   - *Pflicht:* **Offene Security-Punkte bleiben lokal:** Nicht rotierte Secrets samt Fundort und ungepatchte Schwachstellen stehen nur in Arbeitsprotokoll, HTML-Report und Bericht an den User, nie in etwas, das öffentlich werden kann, z. B. Commit-Text, Branchname, PR, Issue, Kommentar, Changelog, Release Notes, CI-Log oder -Artefakt. Dort genügt neutral: „Offene Security-Punkte sind dem Maintainer gemeldet.“
   - *Pflicht:* **Geteilte Dienste** (z. B. Docker), an denen fremde Sessions hängen, nie neu starten oder beenden, sondern die Störung für den User melden.
+  - *Pflicht:* **Weitergabe:** Startest du selbst Subagents, gib ihnen alle *Pflicht*-Regeln mit.
   - **Delete-First:** Vor jedem Umbau zuerst Totcode, ungenutzte Dependencies/Exports/Assets, redundante Wrapper, spekulative Abstraktionen und Alibi-Tests entfernen, **ohne** Features, Edge Cases oder gewolltes Nutzerverhalten zu verlieren.
   - **Evidence-Gate:** Jede behauptete Optimierung braucht einen prüfbaren Beleg (Benchmark-Output, Profiler-Snapshot, Screenshot/DOM-Dump/CLI-Transkript, Scanner-Log, Test-Output, Diff-Verweis). Unbelegte Aussagen gelten als nicht erledigt.
   - **No-Regression:** Nach jedem größeren Umbau laufen Build, Tests, Linter und relevante Benchmarks.
