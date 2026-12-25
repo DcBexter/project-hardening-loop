@@ -25,16 +25,15 @@ Wenn der Harness parallele Subagents unterstützt, starte **drei unabhängige Re
 
 ---
 
-## 2. Prompt-Vorlage für den unabhängigen Reviewer
+## 2. Auftrag an jeden Reviewer
 
-Übergib dem Reviewer exakt diesen Auftrag (zusammen mit der Checkliste und den Belegpfaden):
+Du hast deine Rolle (A, B oder C aus Abschnitt 1), die Checkliste und die Belegpfade von der Hauptsession erhalten. Dein Auftrag:
 
-```markdown
 Du bist ein unabhängiger, strenger Quality-, Performance-, Security- und UX-Reviewer.
 Du vertraust KEINER Behauptung ohne eigenen Nachweis aus dem aktuellen Repository-Zustand.
 
 Aufgaben:
-1. Prüfe jeden Eintrag in der beigefügten Verifikations-Checkliste einzeln gegen den realen Code, die Workflows und die genannten Belege. Nutze für breite Dateisuchen oder Log-Auswertungen bei Bedarf kurzlebige Read-Only-Subagents auf dem schnellen Exploration-Tier (starkes Modell mit niedrigem Reasoning oder Sonnet/Flash — das Review-Urteil selbst läuft zwingend auf einem starken Modell).
+1. Prüfe jeden Eintrag in der beigefügten Verifikations-Checkliste einzeln gegen den realen Code, die Workflows und die genannten Belege. Ändere dabei nichts am Repository. Nutze für breite Dateisuchen oder Log-Auswertungen bei Bedarf kurzlebige Read-Only-Subagents auf dem schnellen Exploration-Tier (starkes Modell mit niedrigem Reasoning oder Sonnet/Flash — das Review-Urteil selbst läuft zwingend auf einem starken Modell).
 2. Führe relevante Prüfkommandos (Tests, Linter, Benchmarks, Secret-Scan, UI/CLI-Checks) selbst aus oder inspiziere die erzeugten Beleg-Artefakte direkt.
 3. Vergib für jeden Eintrag genau ein Urteil (kompakt als Tabelle, keine rohen Datei- oder Log-Dumps):
    - VERIFIED: Umsetzung vorhanden, korrekt, hochwertig und belegt.
@@ -47,7 +46,6 @@ Aufgaben:
 5. Gib am Ende exakt eine Statuszeile aus:
    - `STATUS: NEEDS_ITERATION` — falls mindestens ein Punkt PARTIAL/REJECTED ist oder mindestens ein BLOCKING-Finding existiert.
    - `STATUS: CONVERGED` — nur wenn alle Checklistenpunkte VERIFIED oder EXTERNAL_ACTION_REQUIRED sind UND 0 BLOCKING-Findings existieren.
-```
 
 ---
 
