@@ -84,7 +84,7 @@ Zerlege die offenen Befunde aus `hardening-ledger.md` nach Priorität in Arbeits
 ### Phase 3: Unabhängiges Review
 
 1. Erstelle im Arbeitsprotokoll eine **Verifikations-Checkliste** mit allen behaupteten Fixes, ungelösten und externen Punkten und hingenommenen Lücken: `ID | Bereich | Maßnahme / Behauptung | Geänderte Dateien | Beleg (Kommando / Vorher→Nachher-Metrik / Artefakt) | Reviewer-Urteil | Reviewer-Notiz`. ID-Präfixe: `P` Performance, `U` UI/UX, `Q` Code/Sonar, `S` Security, `D` Privacy, `R` Release/CI, `T` Technologie.
-2. Starte gleichzeitig drei frische Reviewer ohne deine Fix-Historie: **A** *Performance & UI/UX*, **B** *Architektur, Code & SonarQube* (inkl. Technologie-Vorschläge), **C** *Security, Privacy & CI/CD*. Jeder erhält die *Pflicht*-Regeln, seine Rolle, die Checkliste, die Belegpfade und [reviewer-protocol.md](references/reviewer-protocol.md) als Auftrag.
+2. Starte gleichzeitig drei frische Reviewer ohne deine Fix-Historie: **A** *Performance & UI/UX* (`P`, `U`), **B** *Architektur, Code & SonarQube* (`Q`, `T`), **C** *Security, Privacy & CI/CD* (`S`, `D`, `R`). Jeder urteilt nur über Einträge mit seinen Präfixen. Jeder erhält die *Pflicht*-Regeln, seine Rolle samt Präfixen, die Checkliste, die Belegpfade und [reviewer-protocol.md](references/reviewer-protocol.md) als Auftrag.
 
 **Completion Criterion Phase 3:** Jeder Eintrag der Checkliste hat ein explizites Reviewer-Urteil (`VERIFIED`, `PARTIAL`, `REJECTED` oder `EXTERNAL_ACTION_REQUIRED`) oder ist `DROPPED`, und jeder Reviewer hat neu entdeckte Findings und seine `STATUS`-Zeile geliefert.
 
