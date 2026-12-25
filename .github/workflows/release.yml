@@ -33,24 +33,7 @@ jobs:
         run: |
           VERSION="${TAG_NAME#v}"
           npm version "$VERSION" --no-git-tag-version
-          node --input-type=commonjs - <<'EOF'
-            const fs = require('node:fs');
-            const version = process.env.TAG_NAME.replace(/^v/, '');
-            for (const file of ['.claude-plugin/plugin.json', '.claude-plugin/marketplace.json']) {
-              const data = JSON.parse(fs.readFileSync(file, 'utf8'));
-              if (data.version) data.version = version;
-              if (Array.isArray(data.plugins)) {
-                for (const plugin of data.plugins) plugin.version = version;
-              }
-              fs.writeFileSync(file, JSON.stringify(data, null, 2) + '\n');
-            }
-            const skillPath = 'skills/project-hardening-loop/SKILL.md';
-            const skillMd = fs.readFileSync(skillPath, 'utf8').replace(
-              /^(\s*version:\s*)"[^"]*"/m,
-              '$1"' + version + '"'
-            );
-            fs.writeFileSync(skillPath, skillMd);
-          EOF
+          sed -i -E "s/^( *version: )\"[^\"]*\"/\1\"$VERSION\"/" skills/project-hardening-loop/SKILL.md
 
       - name: Run tests
         run: npm test

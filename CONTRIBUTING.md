@@ -31,4 +31,6 @@ git tag v1.0.0
 git push origin v1.0.0
 ```
 
-Der Release-Workflow (`.github/workflows/release.yml`) übernimmt die Tag-Version automatisch für das npm-Paket, testet, veröffentlicht mit npm Provenance und erstellt das GitHub Release.
+Der Release-Workflow (`.github/workflows/release.yml`) übernimmt die Tag-Version automatisch für das npm-Paket und `metadata.version` in `SKILL.md`, testet, veröffentlicht mit npm Provenance und erstellt das GitHub Release.
+
+Die Manifeste in `.claude-plugin/` enthalten bewusst keine `version`: Claude Code nimmt dann den Commit-SHA, sodass Plugin-Nutzer jeden Commit auf `main` als Update erhalten.
