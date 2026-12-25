@@ -3,7 +3,7 @@
 Alle nennenswerten Änderungen an `project-hardening-loop` werden hier dokumentiert.
 Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die Versionierung folgt [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.0.19] - 2026-12-25
 
 ### Hinzugefügt
 - **CLI:** `--dry-run` zeigt an, wenn eine Installation schon existiert, und endet mit Exit-Code 1, wenn auch `--force` nicht helfen würde. `--option=wert` und kombinierte Kurzoptionen (`-gf`) funktionieren.
