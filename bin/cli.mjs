@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import { existsSync } from 'node:fs';
+import { basename, join } from 'node:path';
 import { getPackageVersion, installSkill, listTargets, parseCliArgs } from '../lib/installer.mjs';
 
 function printHelp() {
@@ -48,8 +50,9 @@ function describeResult({ destination, overwritten, isLink, leftover }, { dryRun
   return `${dryRun ? '[dry-run]' : status} ${destination}${suffix}`;
 }
 
-function isMissingClaude({ targets }) {
-  return targets.includes('agents') && !targets.some((target) => ['claude', 'all'].includes(target));
+function isMissingClaude({ targets }, results) {
+  return targets.includes('agents') && !targets.some((target) => ['claude', 'all'].includes(target))
+    && !results.some(({ destination }) => existsSync(join(destination, '../../../.claude/skills', basename(destination))));
 }
 
 function main() {
@@ -77,7 +80,7 @@ function main() {
     for (const result of results) {
       process.stdout.write(`${describeResult(result, options)}\n`);
     }
-    if (isMissingClaude(options)) {
+    if (isMissingClaude(options, results)) {
       process.stdout.write('Hinweis: Claude Code liest .agents/skills nicht. Dafür zusätzlich:\n');
       process.stdout.write(`  npx project-hardening-loop -t claude${options.global ? ' -g' : ''}\n`);
     }

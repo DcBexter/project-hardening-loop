@@ -124,6 +124,11 @@ test('Ohne Claude Code als Ziel nennt die Ausgabe den Weg dorthin', (t) => {
     assert.doesNotMatch(run(['--dry-run', ...args]).stdout, /Hinweis/, args.join(' '));
   }
   assert.deepEqual(readdirSync(project), []);
+
+  for (const scope of [[], ['-g']]) {
+    assert.equal(run(['-t', 'claude', ...scope]).status, 0);
+    assert.doesNotMatch(run(['--dry-run', ...scope]).stdout, /Hinweis/, `Claude schon installiert ${scope}`);
+  }
 });
 
 test('Ohne HOME nutzt --global das Benutzerkonto oder bricht ab, die Projektinstallation geht immer', (t) => {
