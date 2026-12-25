@@ -136,7 +136,7 @@ test('--force löscht nie die eigene Skill-Quelle', (t) => {
   }
   mkdirSync(join(repo, '.claude'));
   symlinkSync(join(repo, 'skills'), join(repo, '.claude', 'skills'), 'junction');
-  symlinkSync(join(repo, 'skills', SKILL_NAME), join(repo, 'verknuepft'), 'junction');
+  symlinkSync(join(repo, 'skills', SKILL_NAME, 'references'), join(repo, 'verknuepft'), 'junction');
 
   const selfTargets = [
     ['-d', 'skills'],
@@ -264,5 +264,5 @@ test('Scheitert das Ersetzen, bleibt eine gültige Installation erhalten', (t) =
   assert.deepEqual([cleanupFailed.isOld, cleanupFailed.isComplete], [false, true]);
   assert.equal(cleanupFailed.result.leftover, join(cleanupFailed.skillsDir, cleanupFailed.leftovers[0]));
   // Harnesse laden <skills>/*/SKILL.md; dort darf der Rest nicht auftauchen.
-  assert.equal(existsSync(join(cleanupFailed.result.leftover, 'SKILL.md')), false);
+  assert.equal(cleanupFailed.leftovers.some((name) => existsSync(join(cleanupFailed.skillsDir, name, 'SKILL.md'))), false);
 });
