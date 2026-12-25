@@ -1,6 +1,6 @@
 # Mitentwickeln
 
-Gebraucht wird [Node.js](https://nodejs.org/) ab Version 20 (keine externen Laufzeitabhängigkeiten).
+Gebraucht wird [Node.js](https://nodejs.org/) ab Version 22 (keine externen Laufzeitabhängigkeiten).
 
 ```bash
 npm test                                    # Tests ausführen
@@ -18,9 +18,9 @@ node bin/cli.mjs --target agents --dry-run  # Probelauf der Installation
 ## Prüfungen
 
 - **Tests** laufen in der Pipeline genau einmal: im Release-Workflow direkt vor dem Veröffentlichen (Linux, Node 24). PRs und Pushes auf `main` starten keine Pipeline, deshalb vorher lokal `npm test` ausführen.
-- **CodeQL** (`.github/workflows/codeql.yml`) läuft wöchentlich.
+- **CodeQL** (`.github/workflows/codeql.yml`) prüft wöchentlich JavaScript und Workflows.
 - **Secrets** blockiert GitHub schon beim Push (Push Protection).
-- **Renovate** aktualisiert gepinnte GitHub-Actions-SHAs monatlich; Sicherheitsupdates kommen sofort. Alle Updates werden automatisch gemergt, auch Major-Versionen.
+- **Renovate** aktualisiert gepinnte GitHub-Actions-SHAs monatlich, auch bei Sicherheitsupdates: Für SHA-gepinnte Actions erzeugt GitHub keine Alerts, die Renovate vorziehen könnte. Alle Updates werden automatisch gemergt, auch Major-Versionen.
 
 ## Release
 
