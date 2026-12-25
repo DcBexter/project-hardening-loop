@@ -68,4 +68,4 @@ Erzeuge aus dem Arbeitsprotokoll einen **eigenständigen, lokal direkt im Browse
 ## Verifikation & automatisches Öffnen im Browser
 
 - Prüfe den generierten Report (alle Base64-Bilder nicht leer, alle Metriken eingetragen, klickbarer PR-Link oder Fallback-Befehle gesetzt, keine Platzhalter wie `TODO`/`TBD`, keine externen Asset-/CDN-URLs).
-- **Präsentiere den Report automatisch im Browser** (`start "" "<pfad>"` unter Windows, `open "<pfad>"` unter macOS, `xdg-open "<pfad>"` unter Linux — bzw. im integrierten Browser des Harnesses, falls lokal verfügbar; nur in reinen Headless-/SSH-Umgebungen entfällt das Öffnen) und melde der Hauptsession den absoluten Pfad.
+- **Präsentiere den Report automatisch im Browser** (Windows: `Invoke-Item "<pfad>"` in PowerShell, `start "" "<pfad>"` in cmd/Git Bash; `open "<pfad>"` unter macOS; `xdg-open "<pfad>"` unter Linux — bzw. im integrierten Browser des Harnesses, falls lokal verfügbar; nur in reinen Headless-/SSH-Umgebungen entfällt das Öffnen) und melde der Hauptsession den absoluten Pfad.
