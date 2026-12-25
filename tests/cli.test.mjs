@@ -15,15 +15,10 @@ test('SKILL.md und alle referenzierten Dateien existieren', () => {
   assert.match(skillMd, /^---\r?\nname: project-hardening-loop\r?\n/);
   assert.match(skillMd, /\r?\nmetadata:\r?\n\s+version:\s*"\d+\.\d+\.\d+"\r?\n/);
 
-  const requiredRefs = [
-    'performance-and-ux.md',
-    'code-quality-and-sonarqube.md',
-    'security-privacy-and-github.md',
-    'reviewer-protocol.md',
-    'html-report.md',
-  ];
-  for (const ref of requiredRefs) {
-    assert.equal(existsSync(join(skillDir, 'references', ref)), true, `Referenz fehlt: ${ref}`);
+  const links = new Set([...skillMd.matchAll(/\]\(([^)#]+)/g)].map(([, link]) => link).filter((link) => !link.includes('://')));
+  assert.ok(links.size > 0, 'SKILL.md verlinkt keine Referenzen');
+  for (const link of links) {
+    assert.equal(existsSync(join(skillDir, link)), true, `Referenz fehlt: ${link}`);
   }
 });
 
