@@ -89,8 +89,9 @@ Geh nach jeder Iteration (Phase 2–4) genau einen Weg:
 
 - **`CONVERGED` → Phase 5**, wenn **alle** Bedingungen gleichzeitig erfüllt sind:
   1. Alle harten Gates (Tests, Build, 0 SonarQube-/Linter-Warnings, 0 Secret-Findings, 0 kritische/hohe Vulnerabilities) sind nach dem allerletzten Edit bestätigt: grün, oder rot allein wegen eines `EXTERNAL_ACTION_REQUIRED`-Punkts.
-  2. Jeder Checklistenpunkt ist `VERIFIED`, `EXTERNAL_ACTION_REQUIRED` oder `DROPPED`.
-  3. Alle Reviewer melden `STATUS: CONVERGED` (0 `BLOCKING`-Findings).
+  2. Performance- und UI/UX-Verbesserungen sind mit Vorher/Nachher-Belegen verifiziert.
+  3. Jeder Checklistenpunkt ist `VERIFIED`, `EXTERNAL_ACTION_REQUIRED` oder `DROPPED`.
+  4. Alle Reviewer melden `STATUS: CONVERGED` (0 `BLOCKING`-Findings).
 - **Sonst nach Iteration 1–5 → Phase 2** mit allen offenen Punkten.
 - **Sonst ab Iteration 6 → Advisor, dann Phase 2**, erneut nach jeder weiteren Iteration bis `CONVERGED`. Starte einen frischen Subagent auf einem höheren Modell als bisher (z. B. Fable oder Astra; gibt es keines, das stärkste verfügbare mit maximalem Reasoning). Er erhält die *Pflicht*-Regeln, [advisor-protocol.md](references/advisor-protocol.md) als Auftrag und die Pfade zu Arbeitsprotokoll, Checkliste und Reviewer-Urteilen, keine Zusammenfassung von dir. Ohne Subagents bittest du den User, den Advisor in einer neuen Session auf dem höheren Modell zu starten. Seine Entscheidungen (`FIX`, `DROPPED`, `ASK_USER`) sind bindend; trage sie in Arbeitsprotokoll und Checkliste ein. Bei `ASK_USER` fragst du zuerst den User, statt weiterzulaufen oder einen PR zu eröffnen; nimmt er eine Lücke hin, zählt sie wie ein externer Punkt.
 

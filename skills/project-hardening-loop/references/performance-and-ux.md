@@ -59,7 +59,7 @@ Wähle den zutreffenden Pfad (bei hybriden Projekten alle zutreffenden Pfade):
 
 ### Pflichtbelege für UI/UX
 
-Der Agent **testet die echte Anwendung selbst** (Browser-Automation/DevTools, App-Start, Integrationstests, echte CLI-Aufrufe) und liefert Belege:
+Der Agent **testet die echte Anwendung selbst** (Browser-Automation/DevTools, App-Start, Integrationstests, echte CLI-Aufrufe) und liefert Belege, für jede Änderung **vorher und nachher**:
 
 1. **Visuelle / Funktions-Nachweise:**
    - Web/Desktop/Mobile: Screenshots oder DOM/Accessibility-Snapshots für jede getestete Ansicht, jeden Viewport (Desktop/Tablet/Mobile), Light/Dark Mode sowie Loading-, Empty- und Error-States.

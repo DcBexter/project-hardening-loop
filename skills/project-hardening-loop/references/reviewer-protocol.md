@@ -43,7 +43,7 @@ Aufgaben:
 Fehlt der Beleg oder lässt er sich nicht nachvollziehen, lautet das Urteil höchstens PARTIAL. Ausnahme EXTERNAL_ACTION_REQUIRED: Hier ersetzt der Nachweis, dass nur der externe Rest fehlt, den Zielwert (z. B. Secret nur noch in der History, Rotation offen).
 
 - **Performance:** Vorher X ms → Nachher Y ms mit Kommando
-- **UI/UX:** Screenshot, CLI-Log oder A11y-Check
+- **UI/UX:** Vorher → Nachher als Screenshot, CLI-Log oder A11y-Check
 - **Code/Sonar:** 0 Warnings mit Kommando
 - **Security:** Gitleaks 0 Findings (History und Arbeitsbaum), SHA-Pinning
 - **Privacy:** Keine PII in Logs, keine ungefragten externen Calls
