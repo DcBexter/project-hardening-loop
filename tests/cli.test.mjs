@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import fs, { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { syncBuiltinESMExports } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
@@ -134,13 +135,20 @@ test('--force löscht nie die eigene Skill-Quelle', (t) => {
   }
   mkdirSync(join(repo, '.claude'));
   symlinkSync(join(repo, 'skills'), join(repo, '.claude', 'skills'), 'junction');
+  symlinkSync(join(repo, 'skills', SKILL_NAME), join(repo, 'verknuepft'), 'junction');
 
   const selfTargets = [
     ['-d', 'skills'],
     ['-t', 'claude'],
     ['-d', join('skills', SKILL_NAME, 'neu')],
+    ['-d', 'verknuepft'],
     ['-d', '..'],
   ];
+  // Zweiter echter Pfad derselben Quelle; die Freigabe gibt es nur unter Windows mit Adminrechten.
+  const share = join(repo, 'skills').replace(/^(\w):/, String.raw`\\localhost\$1$`);
+  if (process.platform === 'win32' && existsSync(share)) {
+    selfTargets.push(['-d', share]);
+  }
   for (const args of selfTargets) {
     assertRefused(run([...args, '-f'], { cwd: repo, cliPath: join(repo, 'bin', 'cli.mjs') }), /Skill-Quelle/);
     assert.equal(existsSync(join(repo, 'skills', SKILL_NAME, 'SKILL.md')), true, args.join(' '));
@@ -160,6 +168,19 @@ test('--force ersetzt nur diesen Skill und löscht nicht durch Verknüpfungen', 
   assertRefused(run(['-d', 'datei', '-f']), /keine Installation/);
   assert.equal(readFileSync(join(project, 'datei', SKILL_NAME), 'utf8'), 'fremd');
 
+  const otherSkill = join(project, 'anderer', SKILL_NAME, 'SKILL.md');
+  mkdirSync(join(project, 'anderer', SKILL_NAME), { recursive: true });
+  writeFileSync(otherSkill, `---\nname: other\n---\nname: ${SKILL_NAME}\n`);
+  assertRefused(run(['-d', 'anderer', '-f']), /keine Installation/);
+  assert.match(readFileSync(otherSkill, 'utf8'), /name: other/);
+
+  writeFileSync(otherSkill, `\uFEFF---\nname: ${SKILL_NAME}\n---\n`);
+  mkdirSync(join(project, 'leer', SKILL_NAME), { recursive: true });
+  for (const dest of ['anderer', 'leer']) {
+    assert.equal(run(['-d', dest, '-f']).status, 0, dest);
+    assert.equal(existsSync(join(project, dest, SKILL_NAME, 'references')), true);
+  }
+
   const linkTarget = join(project, 'original', SKILL_NAME);
   const link = join(project, 'verknuepft', SKILL_NAME);
   assert.equal(run(['-d', 'original']).status, 0);
@@ -176,6 +197,8 @@ test('Bei mehreren Zielen verhindert ein Konflikt jede Installation', (t) => {
   const { project, run } = createSandbox(t);
   assert.equal(run(['-t', 'agents']).status, 0);
   assertRefused(run(['-t', 'claude,agents']), /existiert bereits/);
+  writeFileSync(join(project, '.cursor'), '');
+  assertRefused(run(['-t', 'claude,cursor']), /Kein Verzeichnis|ENOTDIR/);
   assert.equal(existsSync(join(project, '.claude')), false);
 });
 
@@ -188,4 +211,57 @@ test('Hängende Verknüpfung am Ziel wird gemeldet und mit --force ersetzt', (t)
   assert.equal(run(['-d', 'x', '-f']).status, 0);
   assert.equal(lstatSync(link).isSymbolicLink(), false);
   assert.equal(existsSync(join(link, 'SKILL.md')), true);
+});
+
+test('Scheitert das Ersetzen, bleibt eine gültige Installation erhalten', (t) => {
+  const failure = () => {
+    throw Object.assign(new Error('ENOSPC: simuliert'), { code: 'ENOSPC' });
+  };
+  const partialCopy = (source, destination) => {
+    mkdirSync(destination);
+    failure();
+  };
+  // Installiert die alte Fassung, lässt fs[method] ab dem Aufruf firstFailure scheitern und ersetzt sie.
+  const replaceWithFailure = (method, implementation, firstFailure, lastFailure, targets = ['claude']) => {
+    const { project: cwd } = createSandbox(t);
+    const skillsDir = join(cwd, '.claude', 'skills');
+    installSkill({ targets, cwd });
+    writeFileSync(join(skillsDir, SKILL_NAME, 'alt.txt'), '');
+    const { mock } = t.mock.method(fs, method);
+    for (let call = firstFailure; call <= lastFailure; call += 1) {
+      mock.mockImplementationOnce(implementation, call);
+    }
+    syncBuiltinESMExports();
+    const outcome = {};
+    try {
+      [outcome.result] = installSkill({ targets, cwd, force: true });
+    } catch (error) {
+      outcome.message = error.message;
+    } finally {
+      mock.restore();
+      syncBuiltinESMExports();
+    }
+    const isOld = existsSync(join(skillsDir, SKILL_NAME, 'alt.txt'));
+    const isComplete = existsSync(join(skillsDir, SKILL_NAME, 'references', 'html-report.md'));
+    const leftovers = readdirSync(skillsDir).filter((name) => name !== SKILL_NAME);
+    return { ...outcome, skillsDir, isOld, isComplete, leftovers };
+  };
+
+  const copyFailed = replaceWithFailure('cpSync', partialCopy, 1, 1, ['agents', 'claude']);
+  assert.match(copyFailed.message, /\.claude.* nicht möglich\. Bereits geschrieben: .*\.agents.*ENOSPC/);
+  assert.deepEqual([copyFailed.isOld, copyFailed.isComplete, copyFailed.leftovers], [true, true, []]);
+
+  const swapFailed = replaceWithFailure('renameSync', failure, 1, 1);
+  assert.match(swapFailed.message, /ENOSPC/);
+  assert.deepEqual([swapFailed.isOld, swapFailed.isComplete, swapFailed.leftovers], [true, true, []]);
+
+  const rollbackFailed = replaceWithFailure('renameSync', failure, 1, 2);
+  const [, keptAt] = /Die alte Installation liegt noch in (.+)$/.exec(rollbackFailed.message);
+  assert.equal(existsSync(join(keptAt, 'alt.txt')), true);
+
+  const cleanupFailed = replaceWithFailure('rmSync', failure, 0, 0);
+  assert.deepEqual([cleanupFailed.isOld, cleanupFailed.isComplete], [false, true]);
+  assert.equal(cleanupFailed.result.leftover, join(cleanupFailed.skillsDir, cleanupFailed.leftovers[0]));
+  // Harnesse laden <skills>/*/SKILL.md; dort darf der Rest nicht auftauchen.
+  assert.equal(existsSync(join(cleanupFailed.result.leftover, 'SKILL.md')), false);
 });

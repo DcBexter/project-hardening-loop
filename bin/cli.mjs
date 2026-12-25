@@ -27,13 +27,16 @@ function printHelp() {
   process.stdout.write(`${lines.join('\n')}\n`);
 }
 
-function describeResult({ destination, overwritten, isLink }, { dryRun, force }) {
+function describeResult({ destination, overwritten, isLink, leftover }, { dryRun, force }) {
   const notes = [];
   if (dryRun && overwritten) {
     notes.push(force ? 'würde ersetzt' : 'existiert bereits, Installation nur mit --force');
   }
   if (isLink) {
     notes.push('ersetzt Verknüpfung durch Kopie');
+  }
+  if (leftover) {
+    notes.push(`alte Fassung nicht löschbar, bitte selbst entfernen: ${leftover}`);
   }
   const status = overwritten ? '[aktualisiert]' : '[installiert]';
   const suffix = notes.length > 0 ? ` (${notes.join('; ')})` : '';
