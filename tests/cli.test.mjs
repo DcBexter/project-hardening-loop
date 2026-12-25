@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import fs, { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import fs, { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { syncBuiltinESMExports } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -214,55 +214,88 @@ test('Hängende Verknüpfung am Ziel wird gemeldet und mit --force ersetzt', (t)
   assert.equal(existsSync(join(link, 'SKILL.md')), true);
 });
 
-test('Scheitert das Ersetzen, bleibt eine gültige Installation erhalten', (t) => {
-  const failure = () => {
-    throw Object.assign(new Error('ENOSPC: simuliert'), { code: 'ENOSPC' });
+test('Scheitert das Ersetzen, bleibt eine gültige Installation erhalten', async (t) => {
+  // Wie ein echter Abbruch: halb kopierter bzw. halb gelöschter Ordner.
+  const sideEffects = {
+    renameSync: () => {},
+    cpSync: (source, destination) => {
+      mkdirSync(destination, { recursive: true });
+      writeFileSync(join(destination, 'SKILL.md'), 'halb');
+    },
+    rmSync: (path) => {
+      if (existsSync(join(path, 'SKILL.md'))) {
+        unlinkSync(join(path, 'SKILL.md'));
+      }
+    },
   };
-  const partialCopy = (source, destination) => {
-    mkdirSync(destination);
-    failure();
-  };
-  // Installiert die alte Fassung, lässt fs[method] ab dem Aufruf firstFailure scheitern und ersetzt sie.
-  const replaceWithFailure = (method, implementation, firstFailure, lastFailure, targets = ['claude']) => {
-    const { project: cwd } = createSandbox(t);
-    const skillsDir = join(cwd, '.claude', 'skills');
-    installSkill({ targets, cwd });
-    writeFileSync(join(skillsDir, SKILL_NAME, 'alt.txt'), '');
-    const { mock } = t.mock.method(fs, method);
-    for (let call = firstFailure; call <= lastFailure; call += 1) {
-      mock.mockImplementationOnce(implementation, call);
-    }
-    syncBuiltinESMExports();
-    const outcome = {};
-    try {
-      [outcome.result] = installSkill({ targets, cwd, force: true });
-    } catch (error) {
-      outcome.message = error.message;
-    } finally {
-      mock.restore();
+  const isComplete = (directory) => ['SKILL.md', join('references', 'html-report.md')].every((file) => (
+    existsSync(join(directory, file))
+    && readFileSync(join(directory, file), 'utf8') === readFileSync(join(REPO_ROOT, 'skills', SKILL_NAME, file), 'utf8')
+  ));
+
+  // failures: { fs-Methode: { Nummer des Aufrufs ab 0: Fehlercode } }; expected: welche Fassung danach wo liegt.
+  const cases = [
+    ['Kopie der neuen Fassung', { cpSync: { 1: 'ENOSPC' } }, 'alt', ['agents', 'claude']],
+    ['Einsetzen', { renameSync: { 1: 'EPERM' } }, 'alt'],
+    ['Einsetzen und Zurückbenennen', { renameSync: { 1: 'EPERM', 2: 'EPERM' } }, 'alt'],
+    ['Einsetzen und Zurückrollen', { renameSync: { 1: 'EPERM', 2: 'EPERM' }, cpSync: { 1: 'ENOSPC' } }, 'alt im Arbeitsordner'],
+    ['Aufräumen', { rmSync: { 0: 'EACCES' } }, 'neu mit Rest'],
+    ['EXDEV', { renameSync: { 0: 'EXDEV' } }, 'neu'],
+    ['EXDEV, Kopie der alten Fassung', { renameSync: { 0: 'EXDEV' }, cpSync: { 1: 'ENOSPC' } }, 'alt'],
+    ['EXDEV, Umbenennen der Kopie', { renameSync: { 0: 'EXDEV', 1: 'EPERM' } }, 'alt'],
+    ['EXDEV, Löschen der alten Fassung', { renameSync: { 0: 'EXDEV' }, rmSync: { 0: 'EACCES' } }, 'alt'],
+    ['EXDEV, Einsetzen', { renameSync: { 0: 'EXDEV', 2: 'EPERM' } }, 'alt'],
+    ['EXDEV, auch beim Zurückbenennen', { renameSync: { 0: 'EXDEV', 2: 'EPERM', 3: 'EXDEV' } }, 'alt'],
+    ['EXDEV, Zurückrollen', { renameSync: { 0: 'EXDEV', 2: 'EPERM', 3: 'EXDEV' }, cpSync: { 2: 'ENOSPC' } }, 'alt im Arbeitsordner'],
+  ];
+  for (const [name, failures, expected, targets = ['claude']] of cases) {
+    await t.test(name, (t) => {
+      const { project: cwd } = createSandbox(t);
+      const skillsDir = join(cwd, '.claude', 'skills');
+      const destination = join(skillsDir, SKILL_NAME);
+      installSkill({ targets, cwd });
+      writeFileSync(join(destination, 'alt.txt'), '');
+
+      const mocks = Object.entries(failures).map(([method, codes]) => {
+        const { mock } = t.mock.method(fs, method);
+        for (const [call, code] of Object.entries(codes)) {
+          mock.mockImplementationOnce((...args) => {
+            sideEffects[method](...args);
+            throw Object.assign(new Error(`${code}: simuliert`), { code, syscall: method.replace('Sync', '') });
+          }, Number(call));
+        }
+        return mock;
+      });
       syncBuiltinESMExports();
-    }
-    const isOld = existsSync(join(skillsDir, SKILL_NAME, 'alt.txt'));
-    const isComplete = existsSync(join(skillsDir, SKILL_NAME, 'references', 'html-report.md'));
-    const leftovers = readdirSync(skillsDir).filter((name) => name !== SKILL_NAME);
-    return { ...outcome, skillsDir, isOld, isComplete, leftovers };
-  };
+      let result;
+      let message = '';
+      try {
+        result = installSkill({ targets, cwd, force: true }).at(-1);
+      } catch (error) {
+        message = error.message;
+      } finally {
+        mocks.forEach((mock) => mock.restore());
+        syncBuiltinESMExports();
+      }
 
-  const copyFailed = replaceWithFailure('cpSync', partialCopy, 1, 1, ['agents', 'claude']);
-  assert.match(copyFailed.message, /\.claude.* nicht möglich\. Bereits geschrieben: .*\.agents.*ENOSPC/);
-  assert.deepEqual([copyFailed.isOld, copyFailed.isComplete, copyFailed.leftovers], [true, true, []]);
-
-  const swapFailed = replaceWithFailure('renameSync', failure, 1, 1);
-  assert.match(swapFailed.message, /ENOSPC/);
-  assert.deepEqual([swapFailed.isOld, swapFailed.isComplete, swapFailed.leftovers], [true, true, []]);
-
-  const rollbackFailed = replaceWithFailure('renameSync', failure, 1, 2);
-  const [, keptAt] = /Die alte Installation liegt noch in (.+)$/.exec(rollbackFailed.message);
-  assert.equal(existsSync(join(keptAt, 'alt.txt')), true);
-
-  const cleanupFailed = replaceWithFailure('rmSync', failure, 0, 0);
-  assert.deepEqual([cleanupFailed.isOld, cleanupFailed.isComplete], [false, true]);
-  assert.equal(cleanupFailed.result.leftover, join(cleanupFailed.skillsDir, cleanupFailed.leftovers[0]));
-  // Harnesse laden <skills>/*/SKILL.md; dort darf der Rest nicht auftauchen.
-  assert.equal(cleanupFailed.leftovers.some((name) => existsSync(join(cleanupFailed.skillsDir, name, 'SKILL.md'))), false);
+      const leftovers = readdirSync(skillsDir).filter((entry) => entry !== SKILL_NAME);
+      const keptAt = / liegt noch in (.+)$/.exec(message)?.[1];
+      assert.equal(message === '', expected.startsWith('neu'), message);
+      assert.equal(isComplete(keptAt ?? destination), true);
+      assert.equal(existsSync(join(keptAt ?? destination, 'alt.txt')), expected.startsWith('alt'));
+      assert.equal(Boolean(keptAt), expected === 'alt im Arbeitsordner', message);
+      assert.equal(leftovers.length, expected.includes(' ') ? 1 : 0);
+      if (expected === 'neu mit Rest') {
+        assert.equal(result.leftover, join(skillsDir, leftovers[0]));
+      }
+      // Harnesse laden <skills>/*/SKILL.md; dort darf kein Rest auftauchen.
+      assert.equal(leftovers.some((entry) => existsSync(join(skillsDir, entry, 'SKILL.md'))), false);
+      if (targets.length > 1) {
+        assert.match(message, /\.claude.* nicht möglich\. Bereits geschrieben: .*\.agents.*ENOSPC/);
+      }
+      if (name === 'Einsetzen') {
+        assert.match(message, /anderen Programm geöffnet/);
+      }
+    });
+  }
 });
