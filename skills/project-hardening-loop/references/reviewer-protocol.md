@@ -15,7 +15,7 @@
    - Prüft die **Technologiewechsel-Vorschläge** (Libraries & Umsysteme): Ist jedes Problem belegt und die Quelle aktuell, sind einfachere Alternativen geprüft, sind Aufwand, Risiko und Migrationsweg realistisch? Wurden Frameworks, Runtimes oder Umsysteme ohne Zustimmung des Users gewechselt (→ `REJECTED`)?
 3. **Reviewer C — Security, Datenschutz, Auto-Versionierung & CI/CD**
    - Verifiziert Secret-Scan (Working Tree + Git-History; Befehle und Ausnahmen: Abschnitt 1 in [security-privacy-and-github.md](security-privacy-and-github.md)), Dependency-Audits, OWASP-Checks und Datenschutz (keine ungefragte Telemetrie, keine PII in Logs, transparente Netzwerkverbindungen).
-   - Verifiziert automatische Release-Versionierung, **CI/CD-Pipeline-Performance** (Caching, Parallelisierung, Trigger, Concurrency — optimiert oder explizit als optimal nachgewiesen) und GitHub-Workflow-Hardening (SHA-Pinning, minimale `permissions`, Injection-Schutz, Repo-Settings).
+   - Verifiziert automatische Release-Versionierung, **CI/CD-Pipeline-Performance** (Caching außer in Release-Jobs, Parallelisierung, Trigger, Concurrency — optimiert oder explizit als optimal nachgewiesen) und GitHub-Workflow-Hardening (SHA-Pinning, minimale `permissions`, Injection-Schutz, Repo-Settings).
 
 *Ohne Subagent-Unterstützung:* Führe alle drei Rollen nacheinander als explizit abgetrennte, skeptische Prüfphase durch, in der jeder Punkt der Checkliste gegen reale Datei-Reads und frisch ausgeführte Kommandos verifiziert wird.
 
