@@ -3,10 +3,10 @@
   "extends": [
     "config:recommended",
     "helpers:pinGitHubActionDigests",
-    "schedule:monthly"
+    "schedule:weekly"
   ],
   "timezone": "Europe/Berlin",
-  "dependencyDashboard": false,
+  "dependencyDashboard": { "enabled": false },
   "minimumReleaseAge": "7 days",
   "prConcurrentLimit": 2,
   "rebaseWhen": "conflicted",

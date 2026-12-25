@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import { execFileSync, spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import fs, { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { syncBuiltinESMExports } from 'node:module';
-import { tmpdir } from 'node:os';
+import os, { tmpdir, userInfo } from 'node:os';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
 import { installSkill, listTargets, parseCliArgs } from '../lib/installer.mjs';
@@ -44,18 +44,21 @@ test('SKILL.md und alle referenzierten Dateien existieren', () => {
   }
 });
 
-test('Claude-Plugin- und Marketplace-Manifeste sind gültiges JSON', () => {
-  const plugin = JSON.parse(readFileSync(join(REPO_ROOT, '.claude-plugin', 'plugin.json'), 'utf8'));
-  const marketplace = JSON.parse(readFileSync(join(REPO_ROOT, '.claude-plugin', 'marketplace.json'), 'utf8'));
-  assert.equal(plugin.name, 'project-hardening-loop');
-  assert.equal(marketplace.plugins[0].name, 'project-hardening-loop');
+test('Claude-Plugin- und Marketplace-Manifeste sind gültig und ohne feste Version', () => {
+  const [plugin, marketplace] = ['plugin.json', 'marketplace.json'].map((file) => (
+    JSON.parse(readFileSync(join(REPO_ROOT, '.claude-plugin', file), 'utf8'))
+  ));
+  for (const manifest of [plugin, marketplace.plugins[0]]) {
+    assert.equal(manifest.name, SKILL_NAME);
+    // Claude Code vergleicht eine feste Version statt des Commits: Plugin-Nutzer sähen keine Updates mehr.
+    assert.equal(Object.hasOwn(manifest, 'version'), false);
+  }
 });
 
-test('parseCliArgs verarbeitet Standard-, Multi-Target- und Fehlerfälle', () => {
+test('parseCliArgs verarbeitet Standard und mehrere Ziele', () => {
   assert.deepEqual(parseCliArgs([]).targets, ['agents']);
   assert.deepEqual(parseCliArgs(['-t', 'claude,codex', '-g']).targets, ['claude', 'codex']);
   assert.equal(parseCliArgs(['-t', 'claude', '-g']).global, true);
-  assert.throws(() => parseCliArgs(['--unknown-flag']), /Unbekannte Option/);
 });
 
 test('CLI lehnt ungültige Ziele, Kombinationen und Werte ab, ohne etwas zu schreiben', (t) => {
@@ -71,7 +74,9 @@ test('CLI lehnt ungültige Ziele, Kombinationen und Werte ab, ohne etwas zu schr
     [['-d', '-f'], /--dest erwartet/],
     [['-d'], /--dest erwartet/],
     [['--force=nein'], /--force erwartet keinen Wert/],
-    [['claude'], /Unbekannte Option "claude"/],
+    [['-t', 'claude', 'codex'], /Unerwartetes Argument "codex".*Komma.*-t claude,codex/],
+    [['--', '-t', 'claude'], /Unerwartetes Argument "--"/],
+    [['--unknown-flag'], /Unbekannte Option "--unknown-flag"/],
     [['-h=1'], /Unbekannte Option "-h=1"/],
   ];
   for (const [args, message] of invalidCalls) {
@@ -80,37 +85,70 @@ test('CLI lehnt ungültige Ziele, Kombinationen und Werte ab, ohne etwas zu schr
   assert.deepEqual(readdirSync(project), []);
 });
 
-test('installSkill installiert sauber, schützt vor versehentlichem Überschreiben und unterstützt --force', () => {
-  const tempRoot = mkdtempSync(join(tmpdir(), 'phl-test-'));
-  try {
-    const first = installSkill({ targets: ['claude', 'agents'], cwd: tempRoot });
-    assert.equal(first.length, 2);
-    assert.equal(existsSync(join(tempRoot, '.claude', 'skills', 'project-hardening-loop', 'SKILL.md')), true);
-    assert.equal(existsSync(join(tempRoot, '.agents', 'skills', 'project-hardening-loop', 'references', 'html-report.md')), true);
+test('installSkill installiert sauber, schützt vor versehentlichem Überschreiben und unterstützt --force', (t) => {
+  const { project: cwd } = createSandbox(t);
+  const first = installSkill({ targets: ['claude', 'agents'], cwd });
+  assert.equal(first.length, 2);
+  assert.equal(existsSync(join(cwd, '.claude', 'skills', SKILL_NAME, 'SKILL.md')), true);
+  assert.equal(existsSync(join(cwd, '.agents', 'skills', SKILL_NAME, 'references', 'html-report.md')), true);
 
-    assert.throws(() => installSkill({ targets: ['claude'], cwd: tempRoot }), /existiert bereits/);
+  assert.throws(() => installSkill({ targets: ['claude'], cwd }), /existiert bereits/);
 
-    const updated = installSkill({ targets: ['claude'], cwd: tempRoot, force: true });
-    assert.equal(updated[0].overwritten, true);
-  } finally {
-    rmSync(tempRoot, { recursive: true, force: true });
+  const updated = installSkill({ targets: ['claude'], cwd, force: true });
+  assert.equal(updated[0].overwritten, true);
+});
+
+test('--help und --list passen in 80 Spalten, --version nennt die Paketversion', (t) => {
+  const { run } = createSandbox(t);
+  const help = run(['--help']).stdout;
+  const list = run(['--list']).stdout;
+  for (const line of `${help}${list}`.split('\n')) {
+    assert.ok(line.length <= 80, `${line.length} Zeichen: ${line}`);
+  }
+  for (const option of ['--target', '--global', '--dest', '--force', '--dry-run', '--list', '--version', '--help']) {
+    assert.ok(help.includes(option), option);
+  }
+  for (const { name, projectPath, globalPath } of listTargets()) {
+    assert.ok(help.includes(name), name);
+    assert.ok([name, projectPath, globalPath].every((text) => list.includes(text)), name);
+  }
+  const { version } = JSON.parse(readFileSync(join(REPO_ROOT, 'package.json'), 'utf8'));
+  assert.equal(run(['--version']).stdout, `${version}\n`);
+});
+
+test('Ohne Claude Code als Ziel nennt die Ausgabe den Weg dorthin', (t) => {
+  const { home, project, run } = createSandbox(t);
+  assert.match(run(['--dry-run']).stdout, /Claude Code liest \.agents\/skills nicht.*\n.* -t claude\n$/);
+  assert.match(run(['--dry-run', '-g']).stdout, / -t claude -g\n$/);
+  for (const args of [['-t', 'agents,claude'], ['-t', 'all'], ['-t', 'codex'], ['-d', 'x']]) {
+    assert.doesNotMatch(run(['--dry-run', ...args]).stdout, /Hinweis/, args.join(' '));
+  }
+  assert.deepEqual(readdirSync(project), []);
+
+  for (const [scope, base] of [[[], project], [['-g'], home]]) {
+    mkdirSync(join(base, '.claude', 'skills', 'anderer-skill'), { recursive: true });
+    assert.match(run(['--dry-run', ...scope]).stdout, /Hinweis/, `Nur ein anderer Claude-Skill da ${scope}`);
+    assert.equal(run(['-t', 'claude', ...scope]).status, 0);
+    assert.doesNotMatch(run(['--dry-run', ...scope]).stdout, /Hinweis/, `Claude schon installiert ${scope}`);
   }
 });
 
-test('CLI --help, --version, --list und --dry-run funktionieren ohne Fehler', () => {
-  const helpOut = execFileSync(process.execPath, [CLI_PATH, '--help'], { encoding: 'utf8' });
-  assert.match(helpOut, /npx project-hardening-loop/);
-
-  const versionOut = execFileSync(process.execPath, [CLI_PATH, '--version'], { encoding: 'utf8' }).trim();
-  assert.match(versionOut, /^\d+\.\d+\.\d+/);
-
-  const listOut = execFileSync(process.execPath, [CLI_PATH, '--list'], { encoding: 'utf8' });
-  assert.match(listOut, /claude/);
-  assert.match(listOut, /codex/);
-  assert.ok(listTargets().length >= 5);
-
-  const dryOut = execFileSync(process.execPath, [CLI_PATH, '--dry-run', '-t', 'agents'], { encoding: 'utf8' });
-  assert.match(dryOut, /\[dry-run\]/);
+test('Ohne HOME nutzt --global das Benutzerkonto oder bricht ab, die Projektinstallation geht immer', (t) => {
+  const expected = join(userInfo().homedir, '.agents', 'skills', SKILL_NAME);
+  const fail = () => { throw new Error('uv_os_homedir returned ENOENT'); };
+  t.after(() => {
+    t.mock.restoreAll();
+    syncBuiltinESMExports();
+  });
+  for (const homedir of [() => '', fail]) {
+    t.mock.method(os, 'homedir', homedir);
+    syncBuiltinESMExports();
+    assert.equal(installSkill({ global: true, dryRun: true })[0].destination, expected);
+  }
+  t.mock.method(os, 'userInfo', fail);
+  syncBuiltinESMExports();
+  assert.throws(() => installSkill({ global: true, dryRun: true }), /^Error: Benutzerverzeichnis nicht gefunden\. Setze HOME/);
+  assert.equal(installSkill({ dryRun: true, cwd: REPO_ROOT }).length, 1);
 });
 
 test('CLI installiert nach --dest und mit --global ins Benutzerverzeichnis', (t) => {
@@ -118,8 +156,9 @@ test('CLI installiert nach --dest und mit --global ins Benutzerverzeichnis', (t)
   assert.equal(run(['--dest', 'eigene']).status, 0);
   assert.equal(existsSync(join(project, 'eigene', SKILL_NAME, 'SKILL.md')), true);
 
-  assert.equal(run(['--global', '-t', 'claude,antigravity']).status, 0);
+  assert.equal(run(['--global', '-t', 'claude,codex,antigravity']).status, 0);
   assert.equal(existsSync(join(home, '.claude', 'skills', SKILL_NAME, 'SKILL.md')), true);
+  assert.equal(existsSync(join(home, '.agents', 'skills', SKILL_NAME, 'SKILL.md')), true);
   assert.equal(existsSync(join(home, '.gemini', 'config', 'skills', SKILL_NAME, 'SKILL.md')), true);
   assert.equal(existsSync(join(project, '.claude')), false);
 
@@ -236,6 +275,7 @@ test('Scheitert das Ersetzen, bleibt eine gültige Installation erhalten', async
   // failures: { fs-Methode: { Nummer des Aufrufs ab 0: Fehlercode } }; expected: welche Fassung danach wo liegt.
   const cases = [
     ['Kopie der neuen Fassung', { cpSync: { 1: 'ENOSPC' } }, 'alt', ['agents', 'claude']],
+    ['Beiseitelegen', { renameSync: { 0: 'EPERM' } }, 'alt'],
     ['Einsetzen', { renameSync: { 1: 'EPERM' } }, 'alt'],
     ['Einsetzen und Zurückbenennen', { renameSync: { 1: 'EPERM', 2: 'EPERM' } }, 'alt'],
     ['Einsetzen und Zurückrollen', { renameSync: { 1: 'EPERM', 2: 'EPERM' }, cpSync: { 1: 'ENOSPC' } }, 'alt im Arbeitsordner'],
@@ -291,10 +331,10 @@ test('Scheitert das Ersetzen, bleibt eine gültige Installation erhalten', async
       // Harnesse laden <skills>/*/SKILL.md; dort darf kein Rest auftauchen.
       assert.equal(leftovers.some((entry) => existsSync(join(skillsDir, entry, 'SKILL.md'))), false);
       if (targets.length > 1) {
-        assert.match(message, /\.claude.* nicht möglich\. Bereits geschrieben: .*\.agents.*ENOSPC/);
+        assert.match(message, /\.claude.* nicht möglich\. Bereits geschrieben: .*\.agents.* Prüfe Pfad.*--dest.* Ursache: ENOSPC: simuliert/);
       }
-      if (name === 'Einsetzen') {
-        assert.match(message, /anderen Programm geöffnet/);
+      if (['Beiseitelegen', 'Einsetzen'].includes(name)) {
+        assert.match(message, /anderen Programm geöffnet\? Schließe es .* Ursache: EPERM: simuliert/);
       }
     });
   }

@@ -1,7 +1,7 @@
 {
   "name": "project-hardening-loop",
   "version": "1.0.0",
-  "description": "Cross-harness Agent Skill for iterative project hardening & optimization loops: cross-platform performance, verified UI/UX, deep modules, strict SonarQube (0 warnings), security/privacy, auto-versioning, PR & HTML report.",
+  "description": "Cross-harness Agent Skill for iterative project hardening & optimization loops: cross-platform performance, verified UI/UX, deep modules, strict SonarQube (0 warnings), security/privacy, auto-versioning, evidence-based technology switch suggestions, PR & HTML report.",
   "type": "module",
   "license": "MIT",
   "author": {
@@ -41,7 +41,7 @@
     "LICENSE"
   ],
   "engines": {
-    "node": ">=20.0.0"
+    "node": ">=22.0.0"
   },
   "scripts": {
     "test": "node --test"

@@ -8,7 +8,7 @@ permissions: {}
 
 jobs:
   analyze:
-    name: Analyze JavaScript
+    name: Analyze JavaScript & Actions
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -22,9 +22,9 @@ jobs:
           persist-credentials: false
 
       - name: Initialize CodeQL
-        uses: github/codeql-action/init@85fbd84f16fa50e45d9220231f4d97196476e3bf # codeql-bundle-v2.27.7
+        uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
-          languages: javascript-typescript
+          languages: javascript-typescript, actions
 
       - name: Perform CodeQL Analysis
-        uses: github/codeql-action/analyze@85fbd84f16fa50e45d9220231f4d97196476e3bf # codeql-bundle-v2.27.7
+        uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7

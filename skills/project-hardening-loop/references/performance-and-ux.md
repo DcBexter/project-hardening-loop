@@ -1,9 +1,5 @@
 # Performance & UI/UX — Audit-, Optimierungs- & Beleg-Protokoll
 
-Diese beiden Dimensionen haben **höchste Priorität**. Eine Optimierung gilt erst als abgeschlossen, wenn sie **gemessen bzw. sichtbar getestet** und mit Belegen dokumentiert ist.
-
----
-
 ## 1. Cross-Platform-Performance
 
 ### Prüf- und Optimierungsbereiche
@@ -27,7 +23,7 @@ Diese beiden Dimensionen haben **höchste Priorität**. Eine Optimierung gilt er
 
 ### Pflichtbelege für Performance
 
-- **Immer im Release-/Produktions-Build messen:** Alle Benchmarks und Speicher-/Startup-Messungen laufen **zwingend gegen das echte Release-/Produktions-Artefakt** (z. B. `cargo build --release`, Production-Bundle, optimiertes Binary) — **niemals** im Debug- oder Test-Profil.
+- **Alle Messungen laufen zwingend gegen das echte Release-/Produktions-Artefakt** (z. B. `cargo build --release`, Production-Bundle, optimiertes Binary) — **niemals** im Debug- oder Test-Profil.
 - **Vorher/Nachher-Tabelle** mit exakten Kommandos, Build-Profil, Umgebung (OS, CPU, Runtime-Version) und reproduzierbaren Metriken:
   - Cold/Warm Startup Time
   - Kritische Operationen (p50 / p95 / Durchsatz)
@@ -35,11 +31,9 @@ Diese beiden Dimensionen haben **höchste Priorität**. Eine Optimierung gilt er
   - Bundle-/Binary-Größe & Build-Dauer
   - Bei Web-Apps zusätzlich: Core Web Vitals (LCP, INP, CLS) / Lighthouse- oder DevTools-Trace-Werte.
 
----
-
 ## 2. Klares User Interface & klare UX
 
-Wähle den zutreffenden Pfad (bei hybriden Projekten alle zutreffenden Pfade):
+Wähle alle zutreffenden Pfade:
 
 ### A) Web-, Desktop- & Mobile-UIs
 
@@ -65,7 +59,7 @@ Wähle den zutreffenden Pfad (bei hybriden Projekten alle zutreffenden Pfade):
 
 ### Pflichtbelege für UI/UX
 
-Der Agent **testet die echte Anwendung selbst** (Browser-Automation/DevTools, App-Start, Integrationstests, echte CLI-Aufrufe) und liefert Belege:
+Der Agent **testet die echte Anwendung selbst** (Browser-Automation/DevTools, App-Start, Integrationstests, echte CLI-Aufrufe) und liefert Belege, für jede Änderung **vorher und nachher**:
 
 1. **Visuelle / Funktions-Nachweise:**
    - Web/Desktop/Mobile: Screenshots oder DOM/Accessibility-Snapshots für jede getestete Ansicht, jeden Viewport (Desktop/Tablet/Mobile), Light/Dark Mode sowie Loading-, Empty- und Error-States.
