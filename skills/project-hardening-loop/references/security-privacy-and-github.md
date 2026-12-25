@@ -66,7 +66,7 @@ Ziel: **Keine manuelle Versionsnummern-Pflege** in Quellcode- oder Manifest-Date
   - Analysiere bestehende Workflow-Laufzeiten (z. B. über `gh run list`, falls verfügbar) und Engpässe.
   - Dependency- & Compiler-/Build-Caching aktivieren und prüfen (z. B. `actions/cache`, `Swatinem/rust-cache`, `sccache`, npm/pnpm/uv/Go-Cache).
   - Unabhängige Jobs (Lint, Tests, Build, Security-Scans) parallelisieren statt seriell laufen zu lassen; redundante Doppel-Builds zwischen CI und Release vermeiden.
-  - `paths-ignore` / gezielte Trigger nutzen, damit reine Doku-Änderungen keine schweren Build-Matrizen auslösen.
+  - `paths-ignore` / gezielte Trigger nutzen, damit reine Doku-Änderungen keine schweren Build-Matrizen auslösen. Ausnahme: Ein Workflow mit verpflichtendem Status-Check darf nicht per Pfadfilter entfallen (der Check bliebe auf „pending“ und blockiert den Merge); überspringe dort den Job per `if:`.
   - `timeout-minutes` für jeden Job setzen und `concurrency:` mit `cancel-in-progress: true` für PR-/Branch-Workflows (nicht für Release/Deploy) aktivieren.
   - Matrix-Tests für alle unterstützten Zielsysteme (Linux/Windows/macOS), wo sinnvoll.
   - **Nachweispflicht:** Dokumentiere im Abschlussbericht und HTML-Report explizit entweder die vorgenommenen Pipeline-Performance-Optimierungen (inkl. Laufzeit-Vergleich/Ersparnis) **oder** das geprüfte Ergebnis *„Pipeline-Performance geprüft — Caching, Parallelisierung, Trigger und Concurrency sind bereits optimal“*.

@@ -49,7 +49,7 @@ Führe einen geschlossenen, **belegbasierten** Optimierungs-Loop über das gesam
 
 ### Phase 1: Branch aktualisieren, Baseline & Bestandsaufnahme
 
-1. **Auf neuesten Remote-Stand aktualisieren:** Prüfe `git status` (bei uncommitteten Änderungen zuerst mit dem User klären, nichts überschreiben). Führe `git fetch --all --prune` aus, aktualisiere den Default-Branch auf den neuesten Remote-Stand (`git pull --ff-only`) und lege darauf einen dedizierten Hardening-Branch an (z. B. `perf/project-hardening`) — bzw. bringe einen bereits vorhandenen Arbeitsbranch sauber auf den neuesten Stand, damit Analyse und PR niemals auf veraltetem Code basieren.
+1. **Auf neuesten Remote-Stand aktualisieren:** Prüfe `git status` (bei uncommitteten Änderungen zuerst mit dem User klären, nichts überschreiben). Führe `git fetch --all --prune` aus und lege den dedizierten Hardening-Branch direkt auf dem Remote-Stand an: `git switch --no-track -c perf/project-hardening origin/<default-branch>` (der lokale Default-Branch bleibt unberührt, denn er kann in einem anderen Worktree ausgecheckt sein; ohne Remote vom lokalen Default-Branch aus). Einen bereits vorhandenen Arbeitsbranch bringst du stattdessen mit `origin/<default-branch>` auf den neuesten Stand, damit Analyse und PR niemals auf veraltetem Code basieren.
 2. Erfasse Projektstruktur, Tech-Stack, Zielplattformen, Build-/Test-Kommandos, GitHub-Workflows (`.github/workflows/*`), Repo-Konfigurationen und bestehende Qualitäts-Tools.
 3. Erstelle eine messbare **Baseline** (vor der ersten Code-Änderung) — **parallel als Audit-Schwarm** (4 gleichzeitige Read-Only-Scouts auf dem schnellen Exploration-Tier — z. B. starkes Modell mit niedrigem Reasoning oder Sonnet/Flash; jeder liefert nur eine kompakte Befund-Tabelle zurück):
    - *Performance-Scout:* Startup, kritische Pfade, RAM/CPU, Build-/Bundle-Größe
@@ -58,7 +58,7 @@ Führe einen geschlossenen, **belegbasierten** Optimierungs-Loop über das gesam
    - *Security-, Privacy- & CI-Scout:* Secrets (inkl. History), Dependencies, Datenschutz, Release-/Versionierungs- und GitHub-Workflow-Stand, **Umsystem-Inventar** (Auth, Hosting, CI, Monitoring, Dritt-APIs)
 4. Führe alle Scout-Ergebnisse in einem Arbeitsprotokoll zusammen (z. B. `hardening-ledger.md` im temporären Arbeits-/Artifact-Verzeichnis, **nicht** ins Repo committen), das jede Iteration, jeden Befund, jeden Fix und jeden Beleg festhält.
 
-**Completion Criterion Phase 1:** Dedizierter Branch ist aktiv; Baseline-Werte für alle 5 Bereiche sind dokumentiert; jede Dimension hat entweder gemessene Ausgangsdaten oder eine explizite Begründung, warum sie im Projekt nicht existiert (z. B. reine CLI ohne Web-UI).
+**Completion Criterion Phase 1:** Dedizierter Branch ist aktiv; Baseline-Werte aller vier Scouts sind dokumentiert; jede Dimension hat entweder gemessene Ausgangsdaten oder eine explizite Begründung, warum sie im Projekt nicht existiert (z. B. reine CLI ohne Web-UI).
 
 ---
 
@@ -129,8 +129,8 @@ Prüfe das Reviewer-Ergebnis:
 
 Erst wenn Phase 4 mit `CONVERGED` oder `NICHT KONVERGIERT` geendet hat (Reihenfolge einhalten, damit der HTML-Report den echten klickbaren PR-Link enthält). Bei `NICHT KONVERGIERT` beginnt der PR-Titel mit `[NICHT KONVERGIERT]`, und PR-Body, HTML-Report und Abschlussbericht nennen diesen Status samt Restpunkten ganz oben:
 
-1. **Sauberer Arbeitsbaum & Ressourcen-Cleanup:** Stelle sicher, dass keine temporären Dateien, Logs oder lokale Artefakte (wie `hardening-ledger.md` oder `hardening-report*.html`) im Git-Diff liegen. Räume große temporäre Build-/Benchmark-Dateien (z. B. extra `target/`-Kopien in `%TEMP%`/Worktrees) auf und stoppe temporär gestartete lokale Container (z. B. lokales SonarQube in Docker), damit weder Festplatte noch RAM dauerhaft blockiert bleiben.
-2. **Commit-Hygiene, Doku-Abgleich & Changelog prüfen (Commit-für-Commit reviewbar):** Prüfe `git log <default-branch>..HEAD --stat`. Jeder Commit deckt genau ein klares Thema ab (Conventional Commits, z. B. `refactor: remove dead ...`, `perf: ...`, `feat(ux): ...`, `fix(security): ...`, `ci: ...`), ist für sich nachvollziehbar und **nicht** zu einem riesigen Sammel-Commit zusammengefasst. Gleiche `README.md`, `CONTRIBUTING.md`, `--help`-Texte und Doku gegen alle entfernten oder umbenannten Features, Flags und Domänenbegriffe ab (kein Doku-Drift). Falls das Projekt eine `CHANGELOG.md` pflegt (und sie nicht erst durch die Release-Pipeline generiert wird), aktualisiere den `Unreleased`-Abschnitt sauber und lesbar. Falls noch uncommittete Änderungen oder gemischte Arbeitsstände liegen, sauber nach Themen aufteilen (z. B. per `git add -p` / getrennten Commits).
+1. **Sauberer Arbeitsbaum & Ressourcen-Cleanup:** Stelle sicher, dass keine temporären Dateien, Logs oder lokale Artefakte (wie `hardening-ledger.md` oder `hardening-report*.html`) im Git-Diff liegen. Bewahre Arbeitsprotokoll, Screenshots und Mess-Belege außerhalb des Repos auf, bis der HTML-Report fertig ist. Räume große temporäre Build-/Benchmark-Dateien (z. B. extra `target/`-Kopien in `%TEMP%`/Worktrees) auf und stoppe temporär gestartete lokale Container (z. B. lokales SonarQube in Docker), damit weder Festplatte noch RAM dauerhaft blockiert bleiben.
+2. **Commit-Hygiene, Doku-Abgleich & Changelog prüfen (Commit-für-Commit reviewbar):** Prüfe `git log origin/<default-branch>..HEAD --stat`. Jeder Commit deckt genau ein klares Thema ab (Conventional Commits, z. B. `refactor: remove dead ...`, `perf: ...`, `feat(ux): ...`, `fix(security): ...`, `ci: ...`), ist für sich nachvollziehbar und **nicht** zu einem riesigen Sammel-Commit zusammengefasst. Gleiche `README.md`, `CONTRIBUTING.md`, `--help`-Texte und Doku gegen alle entfernten oder umbenannten Features, Flags und Domänenbegriffe ab (kein Doku-Drift). Falls das Projekt eine `CHANGELOG.md` pflegt (und sie nicht erst durch die Release-Pipeline generiert wird), aktualisiere den `Unreleased`-Abschnitt sauber und lesbar. Falls noch uncommittete Änderungen oder gemischte Arbeitsstände liegen, sauber nach Themen in getrennte Commits aufteilen.
 3. **Push & PR-Erstellung:** Pushe den Branch zum Remote und erstelle einen Pull Request gegen den Default-Branch (z. B. via `gh pr create` oder GitHub-Tool). Notiere die erstellte **PR-URL** und **PR-Nummer**.
    - Der PR-Body enthält die vollständige Übersicht aus dem Abschlussbericht — inkl. einer kurzen **Commit-Übersicht** (welcher Commit welche Änderung enthält, damit man den PR sauber Commit für Commit durchgehen kann), Vorher/Nachher-Belegen für Performance & UI/UX, 0-Warning-Nachweis, Security-/Privacy-Ergebnissen, **Empfohlenen Technologiewechseln**, **Geprüft & bewusst verworfen (Trade-offs)**, verifizierter Reviewer-Checkliste und ggf. offenen manuellen Schritten.
 4. **PR-CI-Checks abwarten & grün bestätigen:** Prüfe die ausgelösten GitHub-Actions-Checks auf dem PR (z. B. `gh pr checks --watch`, Linux/Windows/macOS-Matrix, CodeQL, SonarQube). Falls ein Check nur in der CI-Umgebung fehlschlägt, lass die Ursache als eigenen atomaren Commit beheben, bestätige die harten Gates erneut, pushe nach und bestätige grüne PR-Checks. Rot bleiben darf nur ein Check, dessen einzige Ursache ein `EXTERNAL_ACTION_REQUIRED`-Punkt oder bei `NICHT KONVERGIERT` ein festgehaltenes Rest-Gate ist; nenne ihn mit Ursache unter **Offene manuelle Schritte & Follow-ups**.
@@ -145,10 +145,10 @@ Erst wenn Phase 4 mit `CONVERGED` oder `NICHT KONVERGIERT` geendet hat (Reihenfo
 
 ## Abschlussbericht (Pflichtformat)
 
-Gib am Ende genau diese strukturierte Übersicht aus (und nutze sie identisch als PR-Beschreibung):
+Gib am Ende genau diese strukturierte Übersicht aus. Dieselbe Gliederung ist die PR-Beschreibung, dort ohne PR-Link und ohne lokale Pfade, denn beide sind beim Anlegen des PR unbekannt oder nur für den User nützlich:
 
 1. **Pull Request, HTML-Report & Executive Summary**
-   - Link zum erstellten PR (inkl. Branch-Name) und Pfad zum generierten HTML-Report (`hardening-report.html`)
+   - Link zum erstellten PR (inkl. Branch-Name) und Pfad zum generierten HTML-Report
    - Ergebnis: `CONVERGED` oder `NICHT KONVERGIERT`, mit Anzahl der Loop-Iterationen
    - Wichtigste messbare Gewinne (Performance Vorher/Nachher, UI/UX-Verbesserungen, Warning-/Issue-Abbau)
 2. **Behobene Probleme & Optimierungen (nach Kategorie)**
