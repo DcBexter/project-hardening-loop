@@ -3,6 +3,11 @@
 Alle nennenswerten Änderungen an `project-hardening-loop` werden hier dokumentiert.
 Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die Versionierung folgt [Semantic Versioning](https://semver.org/).
 
+## [1.0.18] - 2026-12-25
+
+### Hinzugefügt
+- **Technologiewechsel-Vorschläge für Libraries und alle Umsysteme** (`SKILL.md` + `code-quality-and-sonarqube.md`, `reviewer-protocol.md`, `html-report.md`): Der Loop bewertet eingesetzte Technologien und schlägt Wechsel nur bei belegtem Problem vor. Selbst umgesetzt werden nur kleine, testabgesicherte Library-Wechsel; Frameworks, Runtimes und Umsysteme entscheidet der User. Offene Vorschläge blockieren `CONVERGED` nicht.
+
 ## [1.0.17] - 2026-12-24
 
 ### Hinzugefügt
