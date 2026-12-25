@@ -36,7 +36,7 @@ jobs:
         run: |
           VERSION="${TAG_NAME#v}"
           npm version "$VERSION" --no-git-tag-version
-          node -e "
+          node --input-type=commonjs - <<'EOF'
             const fs = require('node:fs');
             const version = process.env.TAG_NAME.replace(/^v/, '');
             for (const file of ['.claude-plugin/plugin.json', '.claude-plugin/marketplace.json']) {
@@ -53,7 +53,7 @@ jobs:
               '$1"' + version + '"'
             );
             fs.writeFileSync(skillPath, skillMd);
-          "
+          EOF
 
       - name: Publish to npm (OIDC Trusted Publishing)
         run: npm publish --provenance --access public
