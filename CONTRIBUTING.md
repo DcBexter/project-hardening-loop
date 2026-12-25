@@ -19,7 +19,7 @@ node bin/cli.mjs --target agents --dry-run  # Probelauf der Installation
 
 - **Tests** laufen in der Pipeline genau einmal: im Release-Workflow direkt vor dem Veröffentlichen (Linux, Node 24). PRs und Pushes auf `main` starten keine Pipeline, deshalb vorher lokal `npm test` ausführen.
 - **CodeQL** (`.github/workflows/codeql.yml`) prüft wöchentlich JavaScript und Workflows.
-- **Secrets** blockiert GitHub beim Push nur, wenn sie einem bekannten Anbieter-Muster entsprechen (Push Protection). Passwörter, private Schlüssel und eigene Tokens rutschen durch, deshalb die neuen Commits vor dem Push selbst prüfen, z. B. mit `gitleaks git --redact --log-opts=origin/main..HEAD`.
+- **Secrets** blockiert GitHub beim Push nur, wenn sie einem bekannten Anbieter-Muster entsprechen (Push Protection). Passwörter, private Schlüssel und eigene Tokens rutschen durch, deshalb die neuen Commits samt Merges und Commit-Texten vor dem Push selbst prüfen, z. B. mit `gitleaks git --redact --log-opts="origin/main..HEAD --remerge-diff --no-color"` und `git log origin/main..HEAD --format=%B | gitleaks stdin --redact`.
 - **Renovate** aktualisiert gepinnte GitHub-Actions-SHAs monatlich, auch bei Sicherheitsupdates: Für SHA-gepinnte Actions erzeugt GitHub keine Alerts, die Renovate vorziehen könnte. Alle Updates werden automatisch gemergt, auch Major-Versionen.
 
 ## Release
