@@ -9,7 +9,7 @@
 </p>
 
 <p align="center"><b>Belegbasierter Optimierungs- und Hardening-Loop für KI-Coding-Agents</b><br>
-Für Antigravity, Claude Code, Codex CLI und Cursor — kostenlos, offline-fähig und ohne Telemetrie</p>
+Für Antigravity, Claude Code, Codex CLI und Cursor — kostenlos und ohne eigene Telemetrie</p>
 
 `project-hardening-loop` ist ein portabler Agent Skill nach dem offenen Agent-Skills-Standard. Er führt ein bestehendes Projekt und seine GitHub-Workflows systematisch durch einen geschlossenen Optimierungs- und Review-Loop — bis alle Qualitäts-Gates grün sind, unabhängige Reviewer jede einzelne Maßnahme verifiziert haben, ein fertiger Pull Request steht und ein offline-fähiger Vorher→Nachher-HTML-Report vorliegt.
 
@@ -19,7 +19,7 @@ Für Antigravity, Claude Code, Codex CLI und Cursor — kostenlos, offline-fähi
 2. **Klares UI & klare UX (höchste Priorität):** Systematische Prüfung von Web-, Desktop-, Mobile- und CLI-Oberflächen (Viewports, Light/Dark, Loading/Empty/Error-States, Accessibility, 0 Console-Errors) mit realen Testbelegen.
 3. **Delete-First, Architektur (Deep Modules) & Einheitlichkeit:** Vor jedem Umbau zuerst Totcode, ungenutzte Dependencies, redundante Wrapper und Boilerplate abbauen, vollständiger Repo-Scan inkl. Legacy-Bereichen (priorisiert nach Impact statt `git log`-Tunnelblick), flache Module zu tiefen Modulen konsolidieren, einheitliches Domänen-Vokabular & konsistente API-Pfade, KISS/DRY/SOLID/YAGNI sowie nur sinnvolle Verhaltens-Tests (kein Coverage-Theater).
 4. **SonarQube (Zero-Warning-Gate):** Strenges Quality Gate bis **0 Warnings / 0 Bugs / 0 Vulnerabilities / 0 Code Smells** (inkl. lokalem 0-Warning-Fallback, falls kein SonarQube-Server verbunden ist).
-5. **Security-Review-Loop & Secret-Scanning:** Code + komplette Git-History nach Secrets durchsuchen, Dependency-/OWASP-Checks, GitHub-Workflow-Hardening (SHA-Pinning, Least Privilege, Injection-Schutz) und Repo-Settings.
+5. **Security-Review-Loop & Secret-Scanning:** Code + komplette Git-History nach Secrets durchsuchen, Dependency-/OWASP-Checks, GitHub-Workflow-Hardening (SHA-Pinning, Least Privilege, Injection-Schutz); Repo-Settings werden nur geprüft, nicht geändert.
 6. **Datenschutz (Privacy by Design):** Datenminimierung, keine ungefragte Telemetrie, keine PII in Logs, sichere lokale Speicherung und klare Transparenz über ausgehende Verbindungen.
 7. **Automatische Release-Versionierung:** Pipeline-gestützte Versionierung statt manueller Nummern-Pflege.
 8. **Technologiewechsel-Vorschläge:** Prüft Libraries, Frameworks und alle Umsysteme (Datenbank, Auth, Hosting, CI, Dritt-APIs …) und empfiehlt Wechsel nur bei belegtem Problem — größere Wechsel werden vorgeschlagen, nie ungefragt umgesetzt.
@@ -34,6 +34,8 @@ Für die beiden `npx`-Wege wird [Node.js](https://nodejs.org/) ab Version 22 geb
 ```bash
 npx skills add DcBexter/project-hardening-loop
 ```
+
+Dieses fremde Werkzeug sendet standardmäßig Nutzungsdaten an skills.sh, mit der Umgebungsvariable `DISABLE_TELEMETRY=1` nicht.
 
 ### Über npm / `npx` (ohne Laufzeitabhängigkeiten)
 
@@ -75,7 +77,7 @@ Fokus: maximale Performance auf allen Zielsystemen, klares UI/UX mit realen Test
 
 ## Gut zu wissen
 
-- **Datenschutz:** Der Installer hat **0 externe Abhängigkeiten**, telefoniert nicht nach Hause und kopiert ausschließlich die lokalen Markdown-Dateien des Skills. Auch der erzeugte HTML-Report ist komplett offline-fähig ohne externe CDNs oder Tracker.
+- **Datenschutz:** Der npm-Installer hat **0 externe Abhängigkeiten**, telefoniert nicht nach Hause und kopiert ausschließlich die lokalen Markdown-Dateien des Skills. Auch der erzeugte HTML-Report ist komplett offline-fähig ohne externe CDNs oder Tracker.
 - **Kein Lock-in:** Alle Anweisungen sind reine Markdown-Dateien unter `skills/project-hardening-loop/` und lassen sich direkt lesen, forken und anpassen.
 
 ---
