@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import fs, { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { syncBuiltinESMExports } from 'node:module';
 import os, { tmpdir, userInfo } from 'node:os';
-import { join, relative, resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 import test from 'node:test';
 import { installSkill, listTargets, parseCliArgs } from '../lib/installer.mjs';
 
@@ -126,16 +126,22 @@ test('Ohne Claude Code als Ziel nennt die Ausgabe den Weg dorthin', (t) => {
   assert.deepEqual(readdirSync(project), []);
 });
 
-test('Leeres HOME installiert mit --global nicht ins aktuelle Verzeichnis', (t) => {
-  const { mock } = t.mock.method(os, 'homedir', () => '');
-  syncBuiltinESMExports();
-  try {
-    const [{ destination }] = installSkill({ global: true, dryRun: true });
-    assert.equal(relative(userInfo().homedir, destination), join('.agents', 'skills', SKILL_NAME));
-  } finally {
-    mock.restore();
+test('Ohne HOME nutzt --global das Benutzerkonto oder bricht ab, die Projektinstallation geht immer', (t) => {
+  const expected = join(userInfo().homedir, '.agents', 'skills', SKILL_NAME);
+  const fail = () => { throw new Error('uv_os_homedir returned ENOENT'); };
+  t.after(() => {
+    t.mock.restoreAll();
     syncBuiltinESMExports();
+  });
+  for (const homedir of [() => '', fail]) {
+    t.mock.method(os, 'homedir', homedir);
+    syncBuiltinESMExports();
+    assert.equal(installSkill({ global: true, dryRun: true })[0].destination, expected);
   }
+  t.mock.method(os, 'userInfo', fail);
+  syncBuiltinESMExports();
+  assert.throws(() => installSkill({ global: true, dryRun: true }), /^Error: Benutzerverzeichnis nicht gefunden\. Setze HOME/);
+  assert.equal(installSkill({ dryRun: true, cwd: REPO_ROOT }).length, 1);
 });
 
 test('CLI installiert nach --dest und mit --global ins Benutzerverzeichnis', (t) => {
