@@ -2,17 +2,13 @@
 
 Erzeuge aus dem Arbeitsprotokoll einen **eigenständigen, lokal direkt im Browser öffenbaren HTML-Bericht** unter `<tmpdir>/hardening-report-<timestamp>.html` (OS-Temp- oder Artifact-Verzeichnis, **nicht** in den Git-PR committen, sofern der User es nicht ausdrücklich wünscht; dann ohne offene Security-Punkte).
 
----
-
 ## Technische Anforderungen
 
 - **Single-File & Offline-fähig:** Komplettes HTML, CSS und ggf. minimales Vanilla-JS in einer einzigen Datei.
 - **Repo-Inhalte sind nicht vertrauenswürdig:** Pfade, Logs, Diffs und CLI-Ausgaben immer HTML-escapen (`& < > " '`), nie in Skripte, Event-Handler oder `href` einsetzen.
-- **CSP ohne externe Quellen** (keine CDNs, Webfonts, Tracker), als erstes Element im `<head>`: `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'nonce-<zufall>'; base-uri 'none'; form-action 'none'">`. Das eigene Skript trägt `<script nonce="<zufall>">` (je Report neu erzeugt) und bindet Toggle, Slider und Filter per `addEventListener`, denn `onclick`-Attribute blockiert die CSP.
+- **CSP ohne externe Quellen** (keine CDNs, Webfonts, Tracker), als erstes Element im `<head>`: `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'nonce-<zufall>'; base-uri 'none'; form-action 'none'">`. Das eigene Skript trägt dieselbe Nonce (je Report neu) und bindet Toggle, Slider und Filter per `addEventListener`, denn `onclick`-Attribute blockiert die CSP.
 - **Eingebettete Belege:** Alle Vorher/Nachher-Screenshots als Data-URIs (`data:image/png;base64,...` oder `webp`) direkt eingebettet, damit der Report beim Versenden oder Archivieren nie kaputte Bildlinks hat.
 - **Klares UI & Accessibility:** Saubere Typografie (System-Font-Stack), Light- & Dark-Mode (`prefers-color-scheme` + optionaler Toggle), hoher Kontrast, responsive Darstellung, druckfreundlich (`@media print`).
-
----
 
 ## Pflicht-Sektionen im HTML-Report
 
@@ -50,7 +46,7 @@ Hat eine Sektion oder ein Punkt im Projekt keinen Gegenstand (z. B. reine CLI oh
    - Secret-Scan-Ergebnis (Working Tree + Git-History).
    - Dependency- & SAST-Audit-Ergebnis.
    - Datenschutz-Matrix (Telemetrie, externe Netzwerkverbindungen, PII in Logs, lokale Speicherung, Transparenz).
-   - Zusammenfassung der automatischen Release-Pipeline, GitHub-Workflow-Härtung (SHA-Pinning, `permissions`, Repo-Settings) **sowie verpflichtender Befund zur CI/CD-Pipeline-Performance** (Laufzeit-Optimierungen durch Caching/Parallelisierung/Trigger Vorher→Nachher **oder** expliziter Nachweis, dass die Pipeline bereits optimal aufgestellt ist).
+   - Zusammenfassung der automatischen Release-Pipeline, GitHub-Workflow-Härtung (SHA-Pinning, `permissions`, Repo-Settings) **sowie verpflichtender Befund zur Pipeline-Performance** (Laufzeit Vorher→Nachher **oder** Nachweis, dass die Pipeline bereits optimal ist).
 
 6. **Empfohlene Technologiewechsel (Libraries & Umsysteme)**
    - Vorschlagstabelle aus dem Arbeitsprotokoll mit allen Spalten und Quellen.
@@ -64,8 +60,6 @@ Hat eine Sektion oder ein Punkt im Projekt keinen Gegenstand (z. B. reine CLI oh
 
 9. **Offene manuelle Schritte (falls vorhanden)**
    - Klare To-do-Liste für externe Aktionen (z. B. Secret-Rotation, `SONAR_TOKEN`, GitHub-Org-Settings) mit konkreten Befehlen/Schritten.
-
----
 
 ## Verifikation & automatisches Öffnen im Browser
 

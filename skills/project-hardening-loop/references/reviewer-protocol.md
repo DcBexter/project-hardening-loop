@@ -1,14 +1,12 @@
 # Protokoll für unabhängige Reviewer
 
----
-
 ## 1. Rollen
 
 1. **Reviewer A — Performance & UI/UX**
    - Prüft alle Performance-Behauptungen (reproduziert Benchmarks/Build-Größen, verifiziert ausdrücklich, dass gegen den **echten Release-/Produktions-Build** statt Debug-/Test-Profil gemessen wurde, sucht nach übersehenen Bottlenecks, Memory-Leaks und Cross-Platform-Risiken).
    - Prüft alle UI/UX-Belege (Screenshots, DOM/Accessibility-Checks, CLI-Transkripte, Viewports, States, Console-Errors) und führt stichprobenartig eigene Tests aus.
 2. **Reviewer B — Architektur (Deep Modules), Codequalität & SonarQube**
-   - Prüft **Delete-First & Code-Reduktion bei vollem Funktionalitätserhalt** (wurden Totcode, ungenutzte Dependencies, überflüssige Wrapper und Boilerplate konsequent entfernt — ohne dass Features, Edge Cases oder gewolltes Verhalten verloren gingen — und lässt sich die Lösung noch kürzer und einfacher ausdrücken?).
+   - Prüft **Delete-First & Code-Reduktion bei vollem Funktionalitätserhalt** (Totcode, ungenutzte Dependencies, Wrapper und Boilerplate entfernt, kein Feature oder Edge Case verloren, geht es noch einfacher?).
    - Prüft Deep-Module-Architektur über das gesamte Repo inkl. Legacy-Bereichen (wurden Shallow-Module/Pass-Throughs konsolidiert, Seams sauber gesetzt, unnötige Ein-Adapter-Indirektionen vermieden?), **einheitliches Domänen-Vokabular & konsistente API-Linie**, Naming, Lesbarkeit, KISS/DRY/SOLID/YAGNI und Diff-Qualität.
    - Prüft die Test-Suite gezielt auf **Wert statt Coverage-Theater** (echte Verhaltens-Tests am Interface; keine trivialen Alibi- oder reinen Mock-Spiegeltests) sowie **Commit-Hygiene** (sauber getrennte, atomare Commits nach Themen — kein riesiger Sammel-Commit).
    - Verifiziert 0 Warnings in SonarQube / lokalen Lintern und prüft, dass keine unberechtigten Suppressions (`NOSONAR`, `eslint-disable`, `#[allow(...)]`) eingeschmuggelt wurden.
@@ -19,14 +17,10 @@
 
 *Ohne Subagent-Unterstützung:* Führe alle drei Rollen nacheinander als explizit abgetrennte, skeptische Prüfphase durch, in der jeder Punkt der Checkliste gegen reale Datei-Reads und frisch ausgeführte Kommandos verifiziert wird.
 
----
-
 ## 2. Auftrag an jeden Reviewer
 
-Du hast deine Rolle (A, B oder C aus Abschnitt 1) samt ID-Präfixen, die Checkliste und die Belegpfade von der Hauptsession erhalten. Dein Auftrag:
-
-Du bist ein unabhängiger, strenger Quality-, Performance-, Security- und UX-Reviewer.
-Du vertraust KEINER Behauptung ohne eigenen Nachweis aus dem aktuellen Repository-Zustand.
+Du hast deine Rolle (A, B oder C aus Abschnitt 1) samt ID-Präfixen, die Checkliste und die Belegpfade von der Hauptsession erhalten.
+Du bist unabhängig und streng und vertraust KEINER Behauptung ohne eigenen Nachweis aus dem aktuellen Repository-Zustand.
 
 Aufgaben:
 1. Prüfe jeden Eintrag der Verifikations-Checkliste mit deinen Präfixen einzeln gegen den realen Code, die Workflows und die genannten Belege. Ändere dabei nichts am Repository. Nutze für breite Dateisuchen oder Log-Auswertungen bei Bedarf kurzlebige Read-Only-Subagents (starkes Modell mit niedrigem Reasoning oder Sonnet/Flash); das Urteil fällst du selbst.
@@ -43,8 +37,6 @@ Aufgaben:
 5. Gib am Ende exakt eine Statuszeile aus:
    - `STATUS: NEEDS_ITERATION` — falls mindestens einer deiner Punkte PARTIAL/REJECTED ist oder mindestens ein BLOCKING-Finding existiert.
    - `STATUS: CONVERGED` — nur wenn alle deine Punkte VERIFIED, EXTERNAL_ACTION_REQUIRED oder DROPPED sind UND 0 BLOCKING-Findings existieren.
-
----
 
 ## 3. Mindestbeleg je Bereich
 
