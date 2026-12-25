@@ -86,7 +86,8 @@ Wende diese Prinzipien pragmatisch an (Lesbarkeit und Einfachheit gehen vor kün
 ### Konfiguration prüfen & härten
 
 1. Prüfe bzw. erstelle `sonar-project.properties` (oder Build-Plugin-Config für Maven/Gradle/.NET) mit sauberen Source-, Test- und Coverage-Pfaden (`sonar.sources`, `sonar.tests`, `sonar.exclusions` nur für echte Build-Artefakte/Generated Code, **keine** Ausblendung von Produktivcode).
-2. Konfiguriere ein **strenges Quality Gate**:
+2. Aktiviere je Sprache das Qualitätsprofil **`Sonar way comprehensive`**, sofern vorhanden: Der Default `Sonar way core` meldet bei bekannten Issues 0. Auf einem geteilten Server nur mit Freigabe des Users umstellen.
+3. Konfiguriere ein **strenges Quality Gate**:
    - Bugs: `0`
    - Vulnerabilities: `0`
    - Security Hotspots Reviewed: `100 %`
@@ -94,7 +95,7 @@ Wende diese Prinzipien pragmatisch an (Lesbarkeit und Einfachheit gehen vor kün
    - Duplicated Lines Density: `< 3 %`
    - Aussagekräftige Verhaltens-Testabdeckung für Kernlogik und kritische Pfade (Qualität vor künstlichem Coverage-Padding)
    - Kognitive Komplexität pro Funktion niedrig halten (Ziel `<= 15`).
-3. Integriere den SonarQube-Scan in den GitHub-Workflow (inkl. Quality-Gate-Wait `sonar.qualitygate.wait=true`, sodass PRs/Builds bei jedem Issue rot werden).
+4. Integriere den SonarQube-Scan in den GitHub-Workflow (inkl. Quality-Gate-Wait `sonar.qualitygate.wait=true`, sodass PRs/Builds bei jedem Issue rot werden).
 
 ### Ausführung & Behebungs-Loop
 
