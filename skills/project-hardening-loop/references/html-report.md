@@ -1,6 +1,6 @@
 # Self-Contained HTML-Abschlussbericht — Spezifikation
 
-Am Ende des Loops (nach `CONVERGED`) erzeugt der Agent einen **eigenständigen, lokal direkt im Browser öffenbaren HTML-Bericht** (z. B. `hardening-report.html` im temporären Arbeits-/Artifact-Verzeichnis — **nicht** versehentlich in den Git-PR committen, sofern der User es nicht ausdrücklich wünscht).
+Am Ende des Loops (nach `CONVERGED` oder `NICHT KONVERGIERT`) erzeugt der Agent einen **eigenständigen, lokal direkt im Browser öffenbaren HTML-Bericht** (z. B. `hardening-report.html` im temporären Arbeits-/Artifact-Verzeichnis — **nicht** versehentlich in den Git-PR committen, sofern der User es nicht ausdrücklich wünscht).
 
 ---
 
@@ -16,13 +16,14 @@ Am Ende des Loops (nach `CONVERGED`) erzeugt der Agent einen **eigenständigen, 
 ## Pflicht-Sektionen im HTML-Report
 
 1. **Header, PR-Link, CI-Status & KPI-Übersicht**
-   - Projektname, Branch, **prominenter klickbarer Link zum erstellten Pull Request** (`<a href="https://github.com/..." target="_blank" rel="noopener noreferrer">Pull Request #... öffnen</a>`, oder bei fehlendem Remote-Zugriff die exakten Push-/PR-Befehle), **PR-CI-Status** (z. B. Matrix/CodeQL/SonarQube grün), Datum, Anzahl der Loop-Iterationen bis `CONVERGED`.
+   - Projektname, Branch, **prominenter klickbarer Link zum erstellten Pull Request** (`<a href="https://github.com/..." target="_blank" rel="noopener noreferrer">Pull Request #... öffnen</a>`, oder bei fehlendem Remote-Zugriff die exakten Push-/PR-Befehle), **PR-CI-Status** (z. B. Matrix/CodeQL/SonarQube grün), Datum, Ergebnis (`CONVERGED` oder deutlich hervorgehoben `NICHT KONVERGIERT` mit Restpunkten) und Anzahl der Loop-Iterationen.
    - Status-Kacheln (KPI Cards) mit klaren Deltas:
      - Performance-Gewinn (z. B. Startup `-48 %`, p95 `-62 %`, Bundle `-35 %`)
      - SonarQube / Linter: `Vorher X → Nachher 0 Warnings`
      - Security & Secrets: `0 Secret-Findings`, `0 Critical/High Vulnerabilities`
      - Datenschutz: `Privacy-Audit bestanden`
-     - Reviewer-Checkliste: `N / N VERIFIED`
+     - Reviewer-Checkliste: `X / N VERIFIED`, dazu Anzahl `EXTERNAL_ACTION_REQUIRED` und offene Punkte
+     - Ein nicht grünes Gate zeigt seinen echten Restwert und den Grund
 
 2. **Performance: Vorher → Nachher (alle getesteten Systeme)**
    - Vergleichstabelle mit Umgebung (OS, Architektur, Runtime), Kommando, Baseline, Ergebnis, Delta (`%` und absolut).
@@ -59,6 +60,7 @@ Am Ende des Loops (nach `CONVERGED`) erzeugt der Agent einen **eigenständigen, 
    - Vollständige Tabelle aller Maßnahmen (`ID | Bereich | Maßnahme | Geänderte Dateien | Beleg | Reviewer-Status | Notiz`), optional filterbar nach Bereich (Performance, UI/UX, Code/Sonar, Security, Privacy, Release/CI, Technologie).
 
 9. **Offene manuelle Schritte & Follow-ups (falls vorhanden)**
+   - Follow-ups aus `NICHT KONVERGIERT` (Rest-Gates, offene Punkte) getrennt von externen Aktionen aufführen.
    - Klare To-do-Liste für externe Aktionen (z. B. Secret-Rotation, `SONAR_TOKEN`, GitHub-Org-Settings) mit konkreten Befehlen/Schritten.
 
 ---

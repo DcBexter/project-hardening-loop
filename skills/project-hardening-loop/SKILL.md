@@ -84,7 +84,7 @@ Führe einen geschlossenen, **belegbasierten** Optimierungs-Loop über das gesam
    - Prüfe das Inventar aus Phase 1 und schlage Wechsel **nur bei belegtem Problem** vor; „keine Wechsel empfohlen“ ist ein gültiges Ergebnis.
    - Setze nur kleine, testabgesicherte und leicht rückgängig zu machende Library-Wechsel selbst um. Frameworks, Runtimes und Umsysteme bleiben **Vorschläge für den User**.
 
-**Completion Criterion Phase 2:** Alle offenen Findings der aktuellen Iteration sind behoben, die Technologie-Bewertung liegt vor (Vorschläge oder begründet „keine Wechsel empfohlen“), Build & Test-Suite sind grün, und zu jeder Änderung liegt ein prüfbarer Beleg im Arbeitsprotokoll vor.
+**Completion Criterion Phase 2:** Alle offenen Findings der aktuellen Iteration sind behoben oder als `EXTERNAL_ACTION_REQUIRED` übergeben, die Technologie-Bewertung liegt vor (Vorschläge oder begründet „keine Wechsel empfohlen“), Build & Test-Suite sind grün, und zu jeder Änderung liegt ein prüfbarer Beleg im Arbeitsprotokoll vor.
 
 ---
 
@@ -96,7 +96,7 @@ Lies [`references/reviewer-protocol.md`](references/reviewer-protocol.md).
 2. Übergib diese Checkliste gleichzeitig an einen **Schwarm unabhängiger Reviewer** (frische Subagents ohne deine Fix-Historie, parallel gestartet — aufgeteilt in *Performance & UI/UX*, *Architektur, Code & SonarQube* und *Security, Privacy & CI/CD*; falls der Harness keine Subagents unterstützt, führe einen strikt getrennten, skeptischen Adversarial-Audit-Durchlauf anhand des Reviewer-Protokolls durch).
 3. Der Reviewer prüft jeden einzelnen Punkt gegen den echten Zustand im Repo, verifiziert die Belege durch eigene Checks/Kommandos und sucht aktiv nach übersehenen Optimierungspotenzialen.
 
-**Completion Criterion Phase 3:** Jeder Eintrag der Checkliste hat ein explizites Reviewer-Urteil (`VERIFIED`, `REJECTED` oder `PARTIAL`) plus eine Liste eventuell neu entdeckter Findings.
+**Completion Criterion Phase 3:** Jeder Eintrag der Checkliste hat ein explizites Reviewer-Urteil (`VERIFIED`, `PARTIAL`, `REJECTED` oder `EXTERNAL_ACTION_REQUIRED`) plus eine Liste eventuell neu entdeckter Findings.
 
 ---
 
@@ -104,37 +104,42 @@ Lies [`references/reviewer-protocol.md`](references/reviewer-protocol.md).
 
 Prüfe das Reviewer-Ergebnis:
 
-- **Weiter optimieren (zurück zu Phase 2)**, wenn mindestens eines zutrifft:
+- **Weiter optimieren (zurück zu Phase 2)**, wenn weniger als 6 Iterationen gelaufen sind und mindestens eines zutrifft:
   - Ein Checklistenpunkt ist `REJECTED` oder `PARTIAL`.
-  - Ein Gate ist nicht erfüllt (Warnings > 0, Secret-Findings > 0, fehlender UI/UX- oder Performance-Beleg, fehlgeschlagener Test).
+  - Ein Gate ist aus lokal behebbarem Grund nicht erfüllt (Warnings > 0, Secret-Findings > 0, fehlender UI/UX- oder Performance-Beleg, fehlgeschlagener Test).
   - Der Reviewer meldet neue substantielle Findings (Performance, UX, Security, Privacy, Wartbarkeit, Pipeline).
-- **Converged (Loop beenden)**, wenn **alle** Bedingungen gleichzeitig erfüllt sind:
-  1. Alle harten Gates sind grün (Tests, Build, 0 SonarQube-/Linter-Warnings, 0 Secret-Findings, 0 kritische/hohe Vulnerabilities).
+- **`CONVERGED` (weiter zu Phase 5)**, wenn **alle** Bedingungen gleichzeitig erfüllt sind:
+  1. Alle harten Gates sind nach dem allerletzten Edit grün bestätigt (Tests, Build, 0 SonarQube-/Linter-Warnings, 0 Secret-Findings, 0 kritische/hohe Vulnerabilities).
   2. Performance- und UI/UX-Verbesserungen sind mit Vorher/Nachher-Belegen verifiziert.
-  3. Alle Checklistenpunkte sind vom unabhängigen Reviewer als `VERIFIED` bestätigt.
+  3. Jeder Checklistenpunkt hat vom unabhängigen Reviewer das Urteil `VERIFIED` oder `EXTERNAL_ACTION_REQUIRED`.
   4. Der unabhängige Reviewer meldet **0 verbleibende substantielle Findings** (`STATUS: CONVERGED`).
+- **`NICHT KONVERGIERT` (Iterationslimit, weiter zu Phase 5)**, wenn nach **6 vollständigen Iterationen** (je Phase 2–4) noch lokal behebbare Punkte offen sind:
+  1. Lass alle nicht verifizierten Änderungen (`REJECTED`/`PARTIAL`) zurücknehmen und bestätige den Stand erneut: Build und Tests grün, 0 Secrets im Arbeitsbaum, kein Gate schlechter als die Baseline. Ist das nicht erreichbar, eröffne keinen PR, sondern kläre das Vorgehen mit dem User.
+  2. Halte jedes noch rote Gate mit Restzahl und jeden offenen Punkt als konkrete Follow-up-Aufgabe fest.
+
+*Externe Punkte blockieren nicht:* `EXTERNAL_ACTION_REQUIRED` vergibt nur der Reviewer, und nur wenn alles lokal Machbare erledigt ist und der Rest nachweislich einen Zugang oder eine Entscheidung braucht, die nur der User oder ein Dritter hat (z. B. fehlendes `SONAR_TOKEN`, Secret-Rotation); sonst lautet das Urteil `PARTIAL`. Jeder solche Punkt steht unter **Offene manuelle Schritte**. Ein Gate, das allein seinetwegen rot ist, hält den Loop nicht auf, wird aber als offen berichtet, nie als grün.
 
 *Technologie-Vorschläge blockieren nicht:* Ein belegter, noch nicht umgesetzter Wechselvorschlag ist kein offenes Finding. Er hebt aber auch kein hartes Gate auf.
 
-*Anti-Churn- & Token-Schutz-Regel:* Wenn nach einer Iteration nur noch rein geschmackliche Stilfragen ohne messbaren Nutzen übrig sind, markiert der Reviewer diese als `NON-BLOCKING` und setzt `STATUS: CONVERGED`, statt den Loop künstlich fortzusetzen. Sollten bei sehr großen Legacy-Repos nach **maximal 6 Iterationen** noch umfangreiche Rest-Baustellen offen sein, beende den Loop kontrolliert auf einem vollständig grünen, verifizierten Stand und dokumentiere den Rest als konkrete Follow-up-Aufgaben.
+*Anti-Churn-Regel:* Wenn nach einer Iteration nur noch rein geschmackliche Stilfragen ohne messbaren Nutzen übrig sind, markiert der Reviewer diese als `NON-BLOCKING` und setzt `STATUS: CONVERGED`, statt den Loop künstlich fortzusetzen.
 
 ---
 
 ### Phase 5: Pull Request & HTML-Abschlussbericht erstellen
 
-Erst wenn Phase 4 `CONVERGED` erreicht hat (Reihenfolge einhalten, damit der HTML-Report den echten klickbaren PR-Link enthält):
+Erst wenn Phase 4 mit `CONVERGED` oder `NICHT KONVERGIERT` geendet hat (Reihenfolge einhalten, damit der HTML-Report den echten klickbaren PR-Link enthält). Bei `NICHT KONVERGIERT` beginnt der PR-Titel mit `[NICHT KONVERGIERT]`, und PR-Body, HTML-Report und Abschlussbericht nennen diesen Status samt Restpunkten ganz oben:
 
 1. **Sauberer Arbeitsbaum & Ressourcen-Cleanup:** Stelle sicher, dass keine temporären Dateien, Logs oder lokale Artefakte (wie `hardening-ledger.md` oder `hardening-report*.html`) im Git-Diff liegen. Räume große temporäre Build-/Benchmark-Dateien (z. B. extra `target/`-Kopien in `%TEMP%`/Worktrees) auf und stoppe temporär gestartete lokale Container (z. B. lokales SonarQube in Docker), damit weder Festplatte noch RAM dauerhaft blockiert bleiben.
 2. **Commit-Hygiene, Doku-Abgleich & Changelog prüfen (Commit-für-Commit reviewbar):** Prüfe `git log <default-branch>..HEAD --stat`. Jeder Commit deckt genau ein klares Thema ab (Conventional Commits, z. B. `refactor: remove dead ...`, `perf: ...`, `feat(ux): ...`, `fix(security): ...`, `ci: ...`), ist für sich nachvollziehbar und **nicht** zu einem riesigen Sammel-Commit zusammengefasst. Gleiche `README.md`, `CONTRIBUTING.md`, `--help`-Texte und Doku gegen alle entfernten oder umbenannten Features, Flags und Domänenbegriffe ab (kein Doku-Drift). Falls das Projekt eine `CHANGELOG.md` pflegt (und sie nicht erst durch die Release-Pipeline generiert wird), aktualisiere den `Unreleased`-Abschnitt sauber und lesbar. Falls noch uncommittete Änderungen oder gemischte Arbeitsstände liegen, sauber nach Themen aufteilen (z. B. per `git add -p` / getrennten Commits).
 3. **Push & PR-Erstellung:** Pushe den Branch zum Remote und erstelle einen Pull Request gegen den Default-Branch (z. B. via `gh pr create` oder GitHub-Tool). Notiere die erstellte **PR-URL** und **PR-Nummer**.
    - Der PR-Body enthält die vollständige Übersicht aus dem Abschlussbericht — inkl. einer kurzen **Commit-Übersicht** (welcher Commit welche Änderung enthält, damit man den PR sauber Commit für Commit durchgehen kann), Vorher/Nachher-Belegen für Performance & UI/UX, 0-Warning-Nachweis, Security-/Privacy-Ergebnissen, **Empfohlenen Technologiewechseln**, **Geprüft & bewusst verworfen (Trade-offs)**, verifizierter Reviewer-Checkliste und ggf. offenen manuellen Schritten.
-4. **PR-CI-Checks abwarten & grün bestätigen:** Prüfe die ausgelösten GitHub-Actions-Checks auf dem PR (z. B. `gh pr checks --watch`, Linux/Windows/macOS-Matrix, CodeQL, SonarQube). Falls ein Check nur in der CI-Umgebung fehlschlägt, behebe die Ursache als eigenen atomaren Commit, pushe nach und bestätige grüne PR-Checks.
+4. **PR-CI-Checks abwarten & grün bestätigen:** Prüfe die ausgelösten GitHub-Actions-Checks auf dem PR (z. B. `gh pr checks --watch`, Linux/Windows/macOS-Matrix, CodeQL, SonarQube). Falls ein Check nur in der CI-Umgebung fehlschlägt, lass die Ursache als eigenen atomaren Commit beheben, bestätige die harten Gates erneut, pushe nach und bestätige grüne PR-Checks. Rot bleiben darf nur ein Check, dessen einzige Ursache ein `EXTERNAL_ACTION_REQUIRED`-Punkt oder bei `NICHT KONVERGIERT` ein festgehaltenes Rest-Gate ist; nenne ihn mit Ursache unter **Offene manuelle Schritte & Follow-ups**.
 5. **Fallback bei fehlendem Remote-Zugriff:** Falls Push oder PR-Erstellung technisch blockiert sind (fehlende Auth/Rechte/kein Remote), lass alle Commits sauber auf dem lokalen Branch liegen, gib den fertigen PR-Titel, den PR-Body sowie die exakten Befehle (`git push -u origin <branch>` und `gh pr create ...`) aus und markiere die PR-Erstellung im Abschlussbericht unter **Offene manuelle Schritte**.
 6. **HTML-Abschlussbericht generieren & automatisch im Browser öffnen** → Lies [`references/html-report.md`](references/html-report.md).
    - Erstelle den eigenständigen, offline-fähigen Single-File-HTML-Report (z. B. `<tmpdir>/hardening-report-<timestamp>.html`, **nicht** in den PR committen) mit prominentem, **klickbarem Link zum erstellten Pull Request**, PR-CI-Status, allen Vorher→Nachher-Verbesserungen, **Empfohlenen Technologiewechseln**, **Geprüft & bewusst verworfen**, eingebetteten Screenshots, Benchmark-Vergleichen, SonarQube-/Security-/Privacy-Nachweisen und der verifizierten Reviewer-Checkliste.
    - **Automatisch präsentieren:** Öffne den generierten HTML-Report zum Abschluss automatisch im Browser des Users (`start "" "<pfad>"` unter Windows, `open "<pfad>"` unter macOS, `xdg-open "<pfad>"` unter Linux; nur in reinen Headless-/SSH-Umgebungen stattdessen den Pfad klar ausgeben).
 
-**Completion Criterion Phase 5:** Pull Request existiert mit URL, grünen CI-Checks und vollständigem Bericht (oder lokaler Branch + fertige PR-Beschreibung + exakter Befehl bei fehlendem Remote-Zugriff); Doku ist synchron; self-contained HTML-Report enthält den klickbaren PR-Link, ist geprüft (alle Screenshots/Metriken eingebettet, keine Platzhalter) und wurde automatisch im Browser geöffnet.
+**Completion Criterion Phase 5:** Pull Request existiert mit URL, grünen CI-Checks (Ausnahmen nur nach Schritt 4) und vollständigem Bericht (oder lokaler Branch + fertige PR-Beschreibung + exakter Befehl bei fehlendem Remote-Zugriff); Doku ist synchron; self-contained HTML-Report enthält den klickbaren PR-Link, ist geprüft (alle Screenshots/Metriken eingebettet, keine Platzhalter) und wurde automatisch im Browser geöffnet.
 
 ---
 
@@ -144,7 +149,7 @@ Gib am Ende genau diese strukturierte Übersicht aus (und nutze sie identisch al
 
 1. **Pull Request, HTML-Report & Executive Summary**
    - Link zum erstellten PR (inkl. Branch-Name) und Pfad zum generierten HTML-Report (`hardening-report.html`)
-   - Anzahl der Loop-Iterationen bis `CONVERGED`
+   - Ergebnis: `CONVERGED` oder `NICHT KONVERGIERT`, mit Anzahl der Loop-Iterationen
    - Wichtigste messbare Gewinne (Performance Vorher/Nachher, UI/UX-Verbesserungen, Warning-/Issue-Abbau)
 2. **Behobene Probleme & Optimierungen (nach Kategorie)**
    - Performance (inkl. System-/Plattform-Matrix & Messwerte)
@@ -157,6 +162,7 @@ Gib am Ende genau diese strukturierte Übersicht aus (und nutze sie identisch al
 4. **Geprüft & bewusst verworfen (Trade-offs)**
    - Kurzliste getesteter Optimierungen/Ideen, die bewusst nicht übernommen wurden (z. B. wegen Bauzeit, Komplexität oder fehlendem Messgewinn), damit spätere Läufe keine Sackgassen wiederholen.
 5. **Verifizierte Reviewer-Checkliste**
-   - Tabelle: `ID | Maßnahme | Bereich | Beleg | Reviewer-Status (VERIFIED)`
+   - Tabelle: `ID | Maßnahme | Bereich | Beleg | Reviewer-Urteil`
 6. **Offene manuelle Schritte & Follow-ups (falls vorhanden)**
-   - Nur Dinge, die technisch außerhalb des lokalen Zugriffs liegen (z. B. GitHub-Org-Settings ohne Token-Berechtigung, Secret-Rotation beim externen Provider, SonarQube-Server-Token hinterlegen), jeweils mit exakter Anleitung.
+   - *Extern:* alle `EXTERNAL_ACTION_REQUIRED`-Punkte, also nur Dinge, die technisch außerhalb des lokalen Zugriffs liegen oder eine Entscheidung des Users brauchen (z. B. GitHub-Org-Settings ohne Token-Berechtigung, Secret-Rotation beim externen Provider, SonarQube-Server-Token hinterlegen), jeweils mit exakter Anleitung.
+   - *Follow-ups:* nur bei `NICHT KONVERGIERT`, die in Phase 4 festgehaltenen Rest-Gates und offenen Punkte.

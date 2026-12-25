@@ -40,12 +40,13 @@ Aufgaben:
    - VERIFIED: Umsetzung vorhanden, korrekt, hochwertig und belegt.
    - PARTIAL: Teilweise umgesetzt oder Beleg unvollständig.
    - REJECTED: Nicht umgesetzt, fehlerhaft, Regression oder Beleg widerspricht der Behauptung.
+   - EXTERNAL_ACTION_REQUIRED: Nur wenn du beides selbst geprüft hast: (a) alles, was lokal und im Code/Workflow möglich ist, ist umgesetzt und korrekt; (b) der verbleibende Schritt braucht nachweislich einen Zugang oder eine Entscheidung, die nur der User oder ein Dritter hat (z. B. fehlendes `SONAR_TOKEN`, fehlende GitHub-Admin-Rechte, Secret-Rotation beim Anbieter, zustimmungspflichtiger Technologiewechsel). Nenne den Schritt exakt. Aufwand, Zeitmangel oder ein lokal behebbarer Rest sind PARTIAL.
 4. Suche aktiv nach noch offenen Optimierungspotenzialen in deinem Zuständigkeitsbereich (Performance, UI/UX, Lesbarkeit/Naming, SonarQube/Warnings, Security/Secrets, Datenschutz, Auto-Versionierung, GitHub-Workflows).
    - Trenne streng zwischen BLOCKING (messbarer Nutzen, echtes Risiko, verletztes Gate) und NON-BLOCKING (reine Geschmacksfrage ohne nennenswerten Nutzen).
    - Ein belegter, noch nicht umgesetzter Technologiewechsel-Vorschlag ist NON-BLOCKING. `VERIFIED` heißt hier: Der Vorschlag ist korrekt belegt, nicht dass er umgesetzt ist.
 5. Gib am Ende exakt eine Statuszeile aus:
    - `STATUS: NEEDS_ITERATION` — falls mindestens ein Punkt PARTIAL/REJECTED ist oder mindestens ein BLOCKING-Finding existiert.
-   - `STATUS: CONVERGED` — nur wenn alle Checklistenpunkte VERIFIED sind UND 0 BLOCKING-Findings existieren.
+   - `STATUS: CONVERGED` — nur wenn alle Checklistenpunkte VERIFIED oder EXTERNAL_ACTION_REQUIRED sind UND 0 BLOCKING-Findings existieren.
 ```
 
 ---
@@ -70,11 +71,8 @@ Jeder Optimierungs-Durchlauf erzeugt diese Tabelle für das Review und den Endbe
 
 ## 4. Abbruch- & Konvergenz-Kriterien
 
-Der Loop darf **nur** enden, wenn:
+Der Loop endet nur dann mit `CONVERGED`, wenn:
 - Alle Reviewer `STATUS: CONVERGED` zurückmelden, **und**
 - Alle harten Gates nach dem allerletzten Edit noch einmal grün bestätigt wurden (keine ungeprüften Last-Minute-Änderungen).
 
-Falls externe Blocker verhindern, dass ein einzelner Punkt automatisch abgeschlossen wird (z. B. fehlendes `SONAR_TOKEN`, fehlende GitHub-Admin-Rechte, notwendige Secret-Rotation bei einem Drittanbieter):
-- Markiere den Punkt als `EXTERNAL_ACTION_REQUIRED` (nicht als `VERIFIED`),
-- Behebe alles, was lokal und im Code/Workflow möglich ist,
-- Liste den Blocker mit exakter Handlungsanweisung im Abschnitt **Offene manuelle Schritte** des Abschlussberichts.
+Punkte mit `EXTERNAL_ACTION_REQUIRED` verhindern `CONVERGED` nicht und stehen mit exakter Handlungsanweisung im Abschnitt **Offene manuelle Schritte** des Abschlussberichts. Einziger anderer Ausgang ist das Iterationslimit (`NICHT KONVERGIERT`, siehe Phase 4 in `SKILL.md`).
