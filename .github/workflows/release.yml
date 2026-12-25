@@ -11,7 +11,7 @@ jobs:
   release:
     name: Publish npm & GitHub Release
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 5
     permissions:
       contents: write
       id-token: write
@@ -26,9 +26,6 @@ jobs:
         with:
           node-version: 24
           registry-url: 'https://registry.npmjs.org'
-
-      - name: Run tests
-        run: npm test
 
       - name: Sync version from Git tag
         env:
@@ -54,6 +51,9 @@ jobs:
             );
             fs.writeFileSync(skillPath, skillMd);
           EOF
+
+      - name: Run tests
+        run: npm test
 
       - name: Publish to npm (OIDC Trusted Publishing)
         run: npm publish --provenance --access public

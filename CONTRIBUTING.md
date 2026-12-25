@@ -17,8 +17,10 @@ node bin/cli.mjs --target agents --dry-run  # Probelauf der Installation
 
 ## Prüfungen
 
-- **CI** (`.github/workflows/ci.yml`): Tests und CLI-Prüfungen auf Linux, Windows und macOS sowie Secret-Scan bei jedem PR und Push auf `main`.
-- **Renovate** aktualisiert gepinnte GitHub-Actions-SHAs monatlich; Sicherheitsupdates kommen sofort.
+- **Tests** laufen in der Pipeline genau einmal: im Release-Workflow direkt vor dem Veröffentlichen (Linux, Node 24). PRs und Pushes auf `main` starten keine Pipeline, deshalb vorher lokal `npm test` ausführen.
+- **CodeQL** (`.github/workflows/codeql.yml`) läuft wöchentlich.
+- **Secrets** blockiert GitHub schon beim Push (Push Protection).
+- **Renovate** aktualisiert gepinnte GitHub-Actions-SHAs monatlich; Sicherheitsupdates kommen sofort. Alle Updates werden automatisch gemergt, auch Major-Versionen.
 
 ## Release
 
@@ -29,4 +31,4 @@ git tag v1.0.0
 git push origin v1.0.0
 ```
 
-Der Release-Workflow (`.github/workflows/release.yml`) testet, übernimmt die Tag-Version automatisch für das npm-Paket, veröffentlicht mit npm Provenance und erstellt das GitHub Release.
+Der Release-Workflow (`.github/workflows/release.yml`) übernimmt die Tag-Version automatisch für das npm-Paket, testet, veröffentlicht mit npm Provenance und erstellt das GitHub Release.
