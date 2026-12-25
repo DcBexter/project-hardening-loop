@@ -75,7 +75,7 @@
       <text x="251" y="24" text-anchor="middle" fill="#7dd3fc">Claude &amp; Codex</text>
 
       <rect x="350" y="0" width="176" height="36" rx="18" fill="#64748b" fill-opacity="0.18" stroke="#64748b" stroke-opacity="0.45"/>
-      <text x="438" y="24" text-anchor="middle" fill="#cbd5e1">PR &amp; HTML Report</text>
+      <text x="438" y="24" text-anchor="middle" fill="#cbd5e1" textLength="154" lengthAdjust="spacingAndGlyphs">PR &amp; HTML Report</text>
     </g>
   </g>
 </svg>
