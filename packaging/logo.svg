@@ -56,7 +56,7 @@
   <g transform="translate(335, 170)">
     <text x="0" y="0" fill="#f8fafc"
           font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Inter', Roboto, Helvetica, Arial, sans-serif"
-          font-size="72" font-weight="700" letter-spacing="-1.5">
+          font-size="72" font-weight="700" letter-spacing="-1.5" textLength="773" lengthAdjust="spacingAndGlyphs">
       Project Hardening Loop
     </text>
 
