@@ -12,7 +12,7 @@ function printHelp() {
     '  -t, --target <name>  Ziel-Harness: agents (Standard), claude, codex, cursor, antigravity, all',
     '                       Mehrere Ziele kommagetrennt: --target claude,codex',
     '  -g, --global         Im Benutzerverzeichnis installieren statt im aktuellen Projekt',
-    '  -d, --dest <pfad>    Benutzerdefiniertes Skills-Zielverzeichnis',
+    '  -d, --dest <pfad>    Benutzerdefiniertes Skills-Zielverzeichnis (nicht mit -t oder -g kombinierbar)',
     '  -f, --force          Bestehende Installation dieses Skills samt eigener Dateien darin ersetzen',
     '      --dry-run        Nur Zielpfade anzeigen, nichts schreiben',
     '  -l, --list           Alle unterstützten Ziele und Pfade anzeigen',

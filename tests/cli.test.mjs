@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
@@ -55,6 +55,27 @@ test('parseCliArgs verarbeitet Standard-, Multi-Target- und Fehlerfälle', () =>
   assert.deepEqual(parseCliArgs(['-t', 'claude,codex', '-g']).targets, ['claude', 'codex']);
   assert.equal(parseCliArgs(['-t', 'claude', '-g']).global, true);
   assert.throws(() => parseCliArgs(['--unknown-flag']), /Unbekannte Option/);
+});
+
+test('CLI lehnt ungültige Ziele, Kombinationen und Werte ab, ohne etwas zu schreiben', (t) => {
+  const { project, run } = createSandbox(t);
+  const invalidCalls = [
+    [['-t', 'all,bogus'], /Unbekanntes Ziel "bogus"/],
+    [['-t', 'constructor'], /Unbekanntes Ziel "constructor"/],
+    [['-t', ','], /--target erwartet/],
+    [['-t'], /--target erwartet/],
+    [['-d', 'x', '-t', 'claude'], /nicht mit --target oder --global/],
+    [['-d', 'x', '-g'], /nicht mit --target oder --global/],
+    [['-d', '--force'], /--dest erwartet/],
+    [['-d', '-f'], /--dest erwartet/],
+    [['-d'], /--dest erwartet/],
+    [['--force=nein'], /--force erwartet keinen Wert/],
+    [['claude'], /Unbekannte Option "claude"/],
+  ];
+  for (const [args, message] of invalidCalls) {
+    assertRefused(run(args), message);
+  }
+  assert.deepEqual(readdirSync(project), []);
 });
 
 test('installSkill installiert sauber, schützt vor versehentlichem Überschreiben und unterstützt --force', () => {
