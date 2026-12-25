@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { execFileSync, spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import fs, { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { syncBuiltinESMExports } from 'node:module';
 import { tmpdir } from 'node:os';
@@ -97,20 +97,32 @@ test('installSkill installiert sauber, schützt vor versehentlichem Überschreib
   assert.equal(updated[0].overwritten, true);
 });
 
-test('CLI --help, --version, --list und --dry-run funktionieren ohne Fehler', () => {
-  const helpOut = execFileSync(process.execPath, [CLI_PATH, '--help'], { encoding: 'utf8' });
-  assert.match(helpOut, /npx project-hardening-loop/);
+test('--help und --list passen in 80 Spalten, --version nennt die Paketversion', (t) => {
+  const { run } = createSandbox(t);
+  const help = run(['--help']).stdout;
+  const list = run(['--list']).stdout;
+  for (const line of `${help}${list}`.split('\n')) {
+    assert.ok(line.length <= 80, `${line.length} Zeichen: ${line}`);
+  }
+  for (const option of ['--target', '--global', '--dest', '--force', '--dry-run', '--list', '--version', '--help']) {
+    assert.ok(help.includes(option), option);
+  }
+  for (const { name, projectPath, globalPath } of listTargets()) {
+    assert.ok(help.includes(name), name);
+    assert.ok([name, projectPath, globalPath].every((text) => list.includes(text)), name);
+  }
+  const { version } = JSON.parse(readFileSync(join(REPO_ROOT, 'package.json'), 'utf8'));
+  assert.equal(run(['--version']).stdout, `${version}\n`);
+});
 
-  const versionOut = execFileSync(process.execPath, [CLI_PATH, '--version'], { encoding: 'utf8' }).trim();
-  assert.match(versionOut, /^\d+\.\d+\.\d+/);
-
-  const listOut = execFileSync(process.execPath, [CLI_PATH, '--list'], { encoding: 'utf8' });
-  assert.match(listOut, /claude/);
-  assert.match(listOut, /codex/);
-  assert.ok(listTargets().length >= 5);
-
-  const dryOut = execFileSync(process.execPath, [CLI_PATH, '--dry-run', '-t', 'agents'], { encoding: 'utf8' });
-  assert.match(dryOut, /\[dry-run\]/);
+test('Ohne Claude Code als Ziel nennt die Ausgabe den Weg dorthin', (t) => {
+  const { project, run } = createSandbox(t);
+  assert.match(run(['--dry-run']).stdout, /Claude Code liest \.agents\/skills nicht.*\n.* -t claude\n$/);
+  assert.match(run(['--dry-run', '-g']).stdout, / -t claude -g\n$/);
+  for (const args of [['-t', 'agents,claude'], ['-t', 'all'], ['-t', 'codex'], ['-d', 'x']]) {
+    assert.doesNotMatch(run(['--dry-run', ...args]).stdout, /Hinweis/, args.join(' '));
+  }
+  assert.deepEqual(readdirSync(project), []);
 });
 
 test('CLI installiert nach --dest und mit --global ins Benutzerverzeichnis', (t) => {

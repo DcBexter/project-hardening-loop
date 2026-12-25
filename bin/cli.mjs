@@ -9,20 +9,25 @@ function printHelp() {
     '  npx project-hardening-loop [Optionen]',
     '',
     'Optionen:',
-    '  -t, --target <name>  Ziel-Harness: agents (Standard), claude, codex, cursor, antigravity, all',
-    '                       Mehrere Ziele kommagetrennt: --target claude,codex',
-    '  -g, --global         Im Benutzerverzeichnis installieren statt im aktuellen Projekt',
-    '  -d, --dest <pfad>    Benutzerdefiniertes Skills-Zielverzeichnis (nicht mit -t oder -g kombinierbar)',
-    '  -f, --force          Bestehende Installation dieses Skills samt eigener Dateien darin ersetzen',
+    '  -t, --target <name>  Ziel: agents (Standard), claude, codex, cursor,',
+    '                       antigravity oder all; mehrere mit Komma trennen',
+    '  -g, --global         Im Benutzerverzeichnis statt im Projekt installieren',
+    '  -d, --dest <pfad>    Eigenes Skills-Verzeichnis (nicht mit -t oder -g)',
+    '  -f, --force          Bestehende Installation dieses Skills ersetzen, auch',
+    '                       eigene Dateien darin',
     '      --dry-run        Nur Zielpfade anzeigen, nichts schreiben',
-    '  -l, --list           Alle unterstützten Ziele und Pfade anzeigen',
+    '  -l, --list           Alle Ziele mit Tools und Pfaden anzeigen',
     '  -v, --version        Version anzeigen',
     '  -h, --help           Diese Hilfe anzeigen',
     '',
     'Beispiele:',
-    '  npx project-hardening-loop                     # Projekt-lokal (.agents/skills/)',
+    '  npx project-hardening-loop                     # Projekt (.agents/skills/)',
     '  npx project-hardening-loop --global            # Global (~/.agents/skills/)',
-    '  npx project-hardening-loop -t claude,codex -g  # Global für Claude Code & Codex',
+    '  npx project-hardening-loop -t claude           # Projekt für Claude Code',
+    '  npx project-hardening-loop -t claude,codex -g  # Global für beide',
+    '',
+    'Den Standard .agents/skills lesen Codex, Cursor und Antigravity, Claude Code',
+    'nicht. Für Claude Code: -t claude',
   ];
   process.stdout.write(`${lines.join('\n')}\n`);
 }
@@ -43,6 +48,10 @@ function describeResult({ destination, overwritten, isLink, leftover }, { dryRun
   return `${dryRun ? '[dry-run]' : status} ${destination}${suffix}`;
 }
 
+function isMissingClaude({ targets }) {
+  return targets.includes('agents') && !targets.some((target) => ['claude', 'all'].includes(target));
+}
+
 function main() {
   try {
     const options = parseCliArgs(process.argv.slice(2));
@@ -58,7 +67,8 @@ function main() {
     if (options.list) {
       for (const target of listTargets()) {
         process.stdout.write(`${target.name.padEnd(13)} ${target.label}\n`);
-        process.stdout.write(`              Projekt: ${target.projectPath} | Global: ${target.globalPath}\n`);
+        process.stdout.write(`              Projekt: ${target.projectPath}\n`);
+        process.stdout.write(`              Global:  ${target.globalPath}\n`);
       }
       return;
     }
@@ -66,6 +76,10 @@ function main() {
     const results = installSkill(options);
     for (const result of results) {
       process.stdout.write(`${describeResult(result, options)}\n`);
+    }
+    if (isMissingClaude(options)) {
+      process.stdout.write('Hinweis: Claude Code liest .agents/skills nicht. Dafür zusätzlich:\n');
+      process.stdout.write(`  npx project-hardening-loop -t claude${options.global ? ' -g' : ''}\n`);
     }
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
