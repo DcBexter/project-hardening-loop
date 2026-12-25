@@ -30,7 +30,7 @@ jobs:
       # Fängt versehentliche Tags ab, keine Angreifer: Der Workflow stammt selbst aus dem getaggten Commit.
       - name: Check that the tag is on main
         run: |
-          git merge-base --is-ancestor HEAD origin/main ||
+          git merge-base --is-ancestor HEAD refs/remotes/origin/main ||
             { echo "::error::$GITHUB_REF_NAME liegt nicht auf main, nichts veröffentlicht."; exit 1; }
 
       - name: Setup Node.js
