@@ -4,10 +4,10 @@
 
 ## 1. Secret-Scanning & Security-Hardening
 
-### Secrets (Working Tree + komplette Git-History — strikt redigiert)
+### Secrets (Working Tree + komplette Git-History, auch für Scout und Reviewer)
 
-1. Scanne den aktuellen Stand **und die gesamte Git-History** nach API-Keys, Tokens, Passwörtern, Private Keys, Connection Strings und `.env`-Leaks — **immer mit aktivierter Redaction**, sodass **niemals** echte Secret-Werte im Klartext in Logs, Berichte oder den Modell-Kontext gelangen:
-   - Führe **beide** Scans aus (oder äquivalente Scanner mit Redaction-Flag): `gitleaks git --redact -v` für die committete History und `gitleaks dir --redact -v` für die Dateien auf der Platte, auch uncommittete. Gib ausschließlich Metadaten aus: **Dateipfad, Zeilennummer, Commit-Hash (nur History) und Regel-ID** (niemals den gefundenen Secret-String selbst oder rohe `git log -p`-Zeilen mit Credentials).
+1. Scanne den aktuellen Stand **und die gesamte Git-History** nach API-Keys, Tokens, Passwörtern, Private Keys, Connection Strings und `.env`-Leaks, **immer mit aktivierter Redaction**:
+   - Lege im Temp-Verzeichnis `leaks.tmpl` mit dem Inhalt `{{range .}}{{println .Fingerprint}}{{end}}` an und führe **beide** Scans aus (oder äquivalente Scanner mit Redaction-Flag): `gitleaks git --redact -f template --report-template <tmp>/leaks.tmpl -r -` für die committete History und dasselbe mit `gitleaks dir` für die Dateien auf der Platte, auch uncommittete. Das ergibt je Fund nur `Commit:Pfad:Regel-ID:Zeile` (bei `dir` ohne Commit). `-v` und die anderen Berichtsformate geben trotz `--redact` Autor, E-Mail oder Commit-Text aus, `git log -p` sogar das Secret.
    - `gitleaks dir` liest auch von Git ignorierte Dateien. Ein Treffer in einer ignorierten, nie committeten Datei (z. B. die lokale `.env` des Users) ist kein Leak und zählt nicht als Secret-Finding: Datei unverändert lassen, nur sicherstellen, dass sie ignoriert bleibt und nicht mit veröffentlicht wird.
 2. Prüfe `.gitignore`, `.dockerignore` und Paket-Publish-Ignore-Listen, damit lokale Secrets, Keys und Builds nie eingecheckt oder veröffentlicht werden.
 3. **Bei gefundenen Secrets:**
