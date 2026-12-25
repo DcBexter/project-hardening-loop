@@ -16,6 +16,7 @@ Wenn der Harness parallele Subagents unterstützt, starte **drei unabhängige Re
    - Prüft Deep-Module-Architektur über das gesamte Repo inkl. Legacy-Bereichen (wurden Shallow-Module/Pass-Throughs konsolidiert, Seams sauber gesetzt, unnötige Ein-Adapter-Indirektionen vermieden?), **einheitliches Domänen-Vokabular & konsistente API-Linie**, Naming, Lesbarkeit, KISS/DRY/SOLID/YAGNI und Diff-Qualität.
    - Prüft die Test-Suite gezielt auf **Wert statt Coverage-Theater** (echte Verhaltens-Tests am Interface; keine trivialen Alibi- oder reinen Mock-Spiegeltests) sowie **Commit-Hygiene** (sauber getrennte, atomare Commits nach Themen — kein riesiger Sammel-Commit).
    - Verifiziert 0 Warnings in SonarQube / lokalen Lintern und prüft, dass keine unberechtigten Suppressions (`NOSONAR`, `eslint-disable`, `#[allow(...)]`) eingeschmuggelt wurden.
+   - Prüft die **Technologiewechsel-Vorschläge** (Libraries & Umsysteme): Ist jedes Problem belegt und die Quelle aktuell, sind einfachere Alternativen geprüft, sind Aufwand, Risiko und Migrationsweg realistisch? Wurden Frameworks, Runtimes oder Umsysteme ohne Zustimmung des Users gewechselt (→ `REJECTED`)?
 3. **Reviewer C — Security, Datenschutz, Auto-Versionierung & CI/CD**
    - Verifiziert Secret-Scan (Working Tree + Git-History), Dependency-Audits, OWASP-Checks und Datenschutz (keine ungefragte Telemetrie, keine PII in Logs, transparente Netzwerkverbindungen).
    - Verifiziert automatische Release-Versionierung, **CI/CD-Pipeline-Performance** (Caching, Parallelisierung, Trigger, Concurrency — optimiert oder explizit als optimal nachgewiesen) und GitHub-Workflow-Hardening (SHA-Pinning, minimale `permissions`, Injection-Schutz, Repo-Settings).
@@ -41,6 +42,7 @@ Aufgaben:
    - REJECTED: Nicht umgesetzt, fehlerhaft, Regression oder Beleg widerspricht der Behauptung.
 4. Suche aktiv nach noch offenen Optimierungspotenzialen in deinem Zuständigkeitsbereich (Performance, UI/UX, Lesbarkeit/Naming, SonarQube/Warnings, Security/Secrets, Datenschutz, Auto-Versionierung, GitHub-Workflows).
    - Trenne streng zwischen BLOCKING (messbarer Nutzen, echtes Risiko, verletztes Gate) und NON-BLOCKING (reine Geschmacksfrage ohne nennenswerten Nutzen).
+   - Ein belegter, noch nicht umgesetzter Technologiewechsel-Vorschlag ist NON-BLOCKING. `VERIFIED` heißt hier: Der Vorschlag ist korrekt belegt, nicht dass er umgesetzt ist.
 5. Gib am Ende exakt eine Statuszeile aus:
    - `STATUS: NEEDS_ITERATION` — falls mindestens ein Punkt PARTIAL/REJECTED ist oder mindestens ein BLOCKING-Finding existiert.
    - `STATUS: CONVERGED` — nur wenn alle Checklistenpunkte VERIFIED sind UND 0 BLOCKING-Findings existieren.
@@ -61,6 +63,7 @@ Jeder Optimierungs-Durchlauf erzeugt diese Tabelle für das Review und den Endbe
 | S-01 | Security | ... | `.github/...` | Gitleaks 0 Findings + SHA-Pinning | VERIFIED | ... |
 | D-01 | Privacy | ... | `src/...` | Keine PII in Logs, keine externen Calls | VERIFIED | ... |
 | R-01 | Release | ... | `.github/...` | Auto-Versioning aktiv | VERIFIED | ... |
+| T-01 | Technologie | Vorschlag: X → Y | — (nur Vorschlag) | EOL-Datum + Link zur Primärquelle | VERIFIED | ... |
 ```
 
 ---

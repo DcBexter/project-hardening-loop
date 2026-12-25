@@ -5,14 +5,15 @@ description: >-
   und GitHub-Workflows: Cross-Platform-Performance, UI/UX mit Testbelegen,
   Deep-Module-Architektur, Codequalität (KISS/DRY/SOLID, sprechende Benennung),
   striktes SonarQube (0 Warnings), Secret-Scanning, Security, Datenschutz,
-  automatische Release-Versionierung, unabhängige Reviewer-Gegenprüfung bis zur
-  Konvergenz, abschließender Pull Request und interaktiver Vorher/Nachher-HTML-Report.
+  automatische Release-Versionierung, belegte Vorschläge für Technologiewechsel
+  (Libraries & Umsysteme), unabhängige Reviewer-Gegenprüfung bis zur Konvergenz,
+  abschließender Pull Request und interaktiver Vorher/Nachher-HTML-Report.
   Verwende diesen Skill, wenn ein Repo umfassend optimiert, gehärtet, auf
   Performance/UX/Datenschutz/SonarQube geprüft oder in einem Review-Loop bis
   zur Fehlerfreiheit verbessert, als PR eingereicht und als HTML-Bericht
   dokumentiert werden soll.
 metadata:
-  version: "1.0.17"
+  version: "1.0.18"
 ---
 
 # Project Hardening & Optimization Loop
@@ -53,8 +54,8 @@ Führe einen geschlossenen, **belegbasierten** Optimierungs-Loop über das gesam
 3. Erstelle eine messbare **Baseline** (vor der ersten Code-Änderung) — **parallel als Audit-Schwarm** (4 gleichzeitige Read-Only-Scouts auf dem schnellen Exploration-Tier — z. B. starkes Modell mit niedrigem Reasoning oder Sonnet/Flash; jeder liefert nur eine kompakte Befund-Tabelle zurück):
    - *Performance-Scout:* Startup, kritische Pfade, RAM/CPU, Build-/Bundle-Größe
    - *UI/UX-Scout:* Screenshots, Viewports, States, Accessibility-/Kontrast-Check, CLI-Hilfe/Fehlerausgaben
-   - *Architektur- & Code-Scout:* Vollständige Modulkarte (inkl. Legacy), Shallow-Module/Seams, Naming, SonarQube-/Linter-Stand
-   - *Security-, Privacy- & CI-Scout:* Secrets (inkl. History), Dependencies, Datenschutz, Release-/Versionierungs- und GitHub-Workflow-Stand
+   - *Architektur- & Code-Scout:* Vollständige Modulkarte (inkl. Legacy), Shallow-Module/Seams, Naming, SonarQube-/Linter-Stand, **Technologie-Inventar** (Libraries, Frameworks, Runtime, Build-Tools, Datenbank, Cache, Queue)
+   - *Security-, Privacy- & CI-Scout:* Secrets (inkl. History), Dependencies, Datenschutz, Release-/Versionierungs- und GitHub-Workflow-Stand, **Umsystem-Inventar** (Auth, Hosting, CI, Monitoring, Dritt-APIs)
 4. Führe alle Scout-Ergebnisse in einem Arbeitsprotokoll zusammen (z. B. `hardening-ledger.md` im temporären Arbeits-/Artifact-Verzeichnis, **nicht** ins Repo committen), das jede Iteration, jeden Befund, jeden Fix und jeden Beleg festhält.
 
 **Completion Criterion Phase 1:** Dedizierter Branch ist aktiv; Baseline-Werte für alle 5 Bereiche sind dokumentiert; jede Dimension hat entweder gemessene Ausgangsdaten oder eine explizite Begründung, warum sie im Projekt nicht existiert (z. B. reine CLI ohne Web-UI).
@@ -79,8 +80,11 @@ Führe einen geschlossenen, **belegbasierten** Optimierungs-Loop über das gesam
    - Prüfe das **gesamte Repository** (inkl. selten geänderter Legacy-Module) priorisiert nach Impact und verwandle flache Pass-Through-Module in **tiefe Module** mit klaren Seams (Deletion-Test, Leverage, Locality).
    - Vereinheitliche **Domänen-Vokabular & API-Pfade** (ein Konzept = ein Name überall), reduziere Code auf das **einfachste, kürzeste Maß** bei voller Klarheit (KISS, DRY, SOLID, YAGNI) und behalte nur **sinnvolle Verhaltens-Tests** am Interface (kein Coverage-Theater).
    - Konfiguriere SonarQube mit strengem Quality Gate und behebe alle Issues, bis **0 Warnings / 0 Bugs / 0 Vulnerabilities / 0 Code Smells** verbleiben.
+4. **Technologiewechsel bewerten & vorschlagen (Libraries & alle Umsysteme)** → Lies Abschnitt 5 in [`references/code-quality-and-sonarqube.md`](references/code-quality-and-sonarqube.md).
+   - Prüfe das Inventar aus Phase 1 und schlage Wechsel **nur bei belegtem Problem** vor; „keine Wechsel empfohlen“ ist ein gültiges Ergebnis.
+   - Setze nur kleine, testabgesicherte und leicht rückgängig zu machende Library-Wechsel selbst um. Frameworks, Runtimes und Umsysteme bleiben **Vorschläge für den User**.
 
-**Completion Criterion Phase 2:** Alle offenen Findings der aktuellen Iteration sind behoben, Build & Test-Suite sind grün, und zu jeder Änderung liegt ein prüfbarer Beleg im Arbeitsprotokoll vor.
+**Completion Criterion Phase 2:** Alle offenen Findings der aktuellen Iteration sind behoben, die Technologie-Bewertung liegt vor (Vorschläge oder begründet „keine Wechsel empfohlen“), Build & Test-Suite sind grün, und zu jeder Änderung liegt ein prüfbarer Beleg im Arbeitsprotokoll vor.
 
 ---
 
@@ -110,6 +114,8 @@ Prüfe das Reviewer-Ergebnis:
   3. Alle Checklistenpunkte sind vom unabhängigen Reviewer als `VERIFIED` bestätigt.
   4. Der unabhängige Reviewer meldet **0 verbleibende substantielle Findings** (`STATUS: CONVERGED`).
 
+*Technologie-Vorschläge blockieren nicht:* Ein belegter, noch nicht umgesetzter Wechselvorschlag ist kein offenes Finding. Er hebt aber auch kein hartes Gate auf.
+
 *Anti-Churn- & Token-Schutz-Regel:* Wenn nach einer Iteration nur noch rein geschmackliche Stilfragen ohne messbaren Nutzen übrig sind, markiert der Reviewer diese als `NON-BLOCKING` und setzt `STATUS: CONVERGED`, statt den Loop künstlich fortzusetzen. Sollten bei sehr großen Legacy-Repos nach **maximal 6 Iterationen** noch umfangreiche Rest-Baustellen offen sein, beende den Loop kontrolliert auf einem vollständig grünen, verifizierten Stand und dokumentiere den Rest als konkrete Follow-up-Aufgaben.
 
 ---
@@ -121,11 +127,11 @@ Erst wenn Phase 4 `CONVERGED` erreicht hat (Reihenfolge einhalten, damit der HTM
 1. **Sauberer Arbeitsbaum & Ressourcen-Cleanup:** Stelle sicher, dass keine temporären Dateien, Logs oder lokale Artefakte (wie `hardening-ledger.md` oder `hardening-report*.html`) im Git-Diff liegen. Räume große temporäre Build-/Benchmark-Dateien (z. B. extra `target/`-Kopien in `%TEMP%`/Worktrees) auf und stoppe temporär gestartete lokale Container (z. B. lokales SonarQube in Docker), damit weder Festplatte noch RAM dauerhaft blockiert bleiben.
 2. **Commit-Hygiene, Doku-Abgleich & Changelog prüfen (Commit-für-Commit reviewbar):** Prüfe `git log <default-branch>..HEAD --stat`. Jeder Commit deckt genau ein klares Thema ab (Conventional Commits, z. B. `refactor: remove dead ...`, `perf: ...`, `feat(ux): ...`, `fix(security): ...`, `ci: ...`), ist für sich nachvollziehbar und **nicht** zu einem riesigen Sammel-Commit zusammengefasst. Gleiche `README.md`, `CONTRIBUTING.md`, `--help`-Texte und Doku gegen alle entfernten oder umbenannten Features, Flags und Domänenbegriffe ab (kein Doku-Drift). Falls das Projekt eine `CHANGELOG.md` pflegt (und sie nicht erst durch die Release-Pipeline generiert wird), aktualisiere den `Unreleased`-Abschnitt sauber und lesbar. Falls noch uncommittete Änderungen oder gemischte Arbeitsstände liegen, sauber nach Themen aufteilen (z. B. per `git add -p` / getrennten Commits).
 3. **Push & PR-Erstellung:** Pushe den Branch zum Remote und erstelle einen Pull Request gegen den Default-Branch (z. B. via `gh pr create` oder GitHub-Tool). Notiere die erstellte **PR-URL** und **PR-Nummer**.
-   - Der PR-Body enthält die vollständige Übersicht aus dem Abschlussbericht — inkl. einer kurzen **Commit-Übersicht** (welcher Commit welche Änderung enthält, damit man den PR sauber Commit für Commit durchgehen kann), Vorher/Nachher-Belegen für Performance & UI/UX, 0-Warning-Nachweis, Security-/Privacy-Ergebnissen, **Geprüft & bewusst verworfen (Trade-offs)**, verifizierter Reviewer-Checkliste und ggf. offenen manuellen Schritten.
+   - Der PR-Body enthält die vollständige Übersicht aus dem Abschlussbericht — inkl. einer kurzen **Commit-Übersicht** (welcher Commit welche Änderung enthält, damit man den PR sauber Commit für Commit durchgehen kann), Vorher/Nachher-Belegen für Performance & UI/UX, 0-Warning-Nachweis, Security-/Privacy-Ergebnissen, **Empfohlenen Technologiewechseln**, **Geprüft & bewusst verworfen (Trade-offs)**, verifizierter Reviewer-Checkliste und ggf. offenen manuellen Schritten.
 4. **PR-CI-Checks abwarten & grün bestätigen:** Prüfe die ausgelösten GitHub-Actions-Checks auf dem PR (z. B. `gh pr checks --watch`, Linux/Windows/macOS-Matrix, CodeQL, SonarQube). Falls ein Check nur in der CI-Umgebung fehlschlägt, behebe die Ursache als eigenen atomaren Commit, pushe nach und bestätige grüne PR-Checks.
 5. **Fallback bei fehlendem Remote-Zugriff:** Falls Push oder PR-Erstellung technisch blockiert sind (fehlende Auth/Rechte/kein Remote), lass alle Commits sauber auf dem lokalen Branch liegen, gib den fertigen PR-Titel, den PR-Body sowie die exakten Befehle (`git push -u origin <branch>` und `gh pr create ...`) aus und markiere die PR-Erstellung im Abschlussbericht unter **Offene manuelle Schritte**.
 6. **HTML-Abschlussbericht generieren & automatisch im Browser öffnen** → Lies [`references/html-report.md`](references/html-report.md).
-   - Erstelle den eigenständigen, offline-fähigen Single-File-HTML-Report (z. B. `<tmpdir>/hardening-report-<timestamp>.html`, **nicht** in den PR committen) mit prominentem, **klickbarem Link zum erstellten Pull Request**, PR-CI-Status, allen Vorher→Nachher-Verbesserungen, **Geprüft & bewusst verworfen**, eingebetteten Screenshots, Benchmark-Vergleichen, SonarQube-/Security-/Privacy-Nachweisen und der verifizierten Reviewer-Checkliste.
+   - Erstelle den eigenständigen, offline-fähigen Single-File-HTML-Report (z. B. `<tmpdir>/hardening-report-<timestamp>.html`, **nicht** in den PR committen) mit prominentem, **klickbarem Link zum erstellten Pull Request**, PR-CI-Status, allen Vorher→Nachher-Verbesserungen, **Empfohlenen Technologiewechseln**, **Geprüft & bewusst verworfen**, eingebetteten Screenshots, Benchmark-Vergleichen, SonarQube-/Security-/Privacy-Nachweisen und der verifizierten Reviewer-Checkliste.
    - **Automatisch präsentieren:** Öffne den generierten HTML-Report zum Abschluss automatisch im Browser des Users (`start "" "<pfad>"` unter Windows, `open "<pfad>"` unter macOS, `xdg-open "<pfad>"` unter Linux; nur in reinen Headless-/SSH-Umgebungen stattdessen den Pfad klar ausgeben).
 
 **Completion Criterion Phase 5:** Pull Request existiert mit URL, grünen CI-Checks und vollständigem Bericht (oder lokaler Branch + fertige PR-Beschreibung + exakter Befehl bei fehlendem Remote-Zugriff); Doku ist synchron; self-contained HTML-Report enthält den klickbaren PR-Link, ist geprüft (alle Screenshots/Metriken eingebettet, keine Platzhalter) und wurde automatisch im Browser geöffnet.
@@ -146,9 +152,11 @@ Gib am Ende genau diese strukturierte Übersicht aus (und nutze sie identisch al
    - Codequalität, Benennung, Prinzipien & SonarQube (0-Warning-Nachweis)
    - Sicherheit, Secrets & Datenschutz
    - Automatische Versionierung & GitHub-Workflow-/Repo-Hardening
-3. **Geprüft & bewusst verworfen (Trade-offs)**
+3. **Empfohlene Technologiewechsel (Libraries & Umsysteme)**
+   - Tabelle: `Ist → Vorschlag | Belegtes Problem | Nutzen | Aufwand | Risiko | Migrationsweg | Empfehlung (jetzt / später / behalten)` — oder „Keine Wechsel empfohlen“ mit kurzer Begründung.
+4. **Geprüft & bewusst verworfen (Trade-offs)**
    - Kurzliste getesteter Optimierungen/Ideen, die bewusst nicht übernommen wurden (z. B. wegen Bauzeit, Komplexität oder fehlendem Messgewinn), damit spätere Läufe keine Sackgassen wiederholen.
-4. **Verifizierte Reviewer-Checkliste**
+5. **Verifizierte Reviewer-Checkliste**
    - Tabelle: `ID | Maßnahme | Bereich | Beleg | Reviewer-Status (VERIFIED)`
-5. **Offene manuelle Schritte & Follow-ups (falls vorhanden)**
+6. **Offene manuelle Schritte & Follow-ups (falls vorhanden)**
    - Nur Dinge, die technisch außerhalb des lokalen Zugriffs liegen (z. B. GitHub-Org-Settings ohne Token-Berechtigung, Secret-Rotation beim externen Provider, SonarQube-Server-Token hinterlegen), jeweils mit exakter Anleitung.

@@ -5,6 +5,9 @@ Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1
 
 ## [1.0.18] - 2026-12-25
 
+### Hinzugefügt
+- **Technologiewechsel-Vorschläge für Libraries und alle Umsysteme** (`SKILL.md` + `code-quality-and-sonarqube.md`, `reviewer-protocol.md`, `html-report.md`): Der Loop bewertet eingesetzte Technologien und schlägt Wechsel nur bei belegtem Problem vor. Selbst umgesetzt werden nur kleine, testabgesicherte Library-Wechsel; Frameworks, Runtimes und Umsysteme entscheidet der User. Offene Vorschläge blockieren `CONVERGED` nicht.
+
 ### Behoben
 - **Release-Workflow:** Die Versionssynchronisierung bricht nicht mehr mit einem `SyntaxError` ab. Die Versionen 1.0.10 bis 1.0.17 sind deshalb nie auf npm oder als GitHub Release erschienen; ihre Änderungen sind in dieser Version enthalten.
 

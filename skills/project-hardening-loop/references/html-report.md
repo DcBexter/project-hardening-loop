@@ -48,13 +48,17 @@ Am Ende des Loops (nach `CONVERGED`) erzeugt der Agent einen **eigenständigen, 
    - Datenschutz-Matrix (Telemetrie, externe Netzwerkverbindungen, PII in Logs, lokale Speicherung, Transparenz).
    - Zusammenfassung der automatischen Release-Pipeline, GitHub-Workflow-Härtung (SHA-Pinning, `permissions`, Repo-Settings) **sowie verpflichtender Befund zur CI/CD-Pipeline-Performance** (Laufzeit-Optimierungen durch Caching/Parallelisierung/Trigger Vorher→Nachher **oder** expliziter Nachweis, dass die Pipeline bereits optimal aufgestellt ist).
 
-6. **Geprüft & bewusst verworfen (Trade-offs)**
+6. **Empfohlene Technologiewechsel (Libraries & Umsysteme)**
+   - Tabelle: `Ist → Vorschlag | Belegtes Problem (mit Quelle) | Nutzen | Aufwand | Risiko | Migrationsweg | Empfehlung (jetzt / später / behalten)`.
+   - Bereits umgesetzte Library-Wechsel klar von offenen Vorschlägen trennen, die der User entscheiden muss. Ohne Vorschläge: „Keine Wechsel empfohlen“ mit kurzer Begründung.
+
+7. **Geprüft & bewusst verworfen (Trade-offs)**
    - Kompakte Liste verworfener Experimente/Optimierungen mit kurzer Begründung (Messwert / Trade-off), damit weder Mensch noch künftige Agent-Läufe dieselben Sackgassen erneut testen.
 
-7. **Verifizierte Reviewer-Checkliste**
-   - Vollständige Tabelle aller Maßnahmen (`ID | Bereich | Maßnahme | Geänderte Dateien | Beleg | Reviewer-Status | Notiz`), optional filterbar nach Bereich (Performance, UI/UX, Code/Sonar, Security, Privacy, Release/CI).
+8. **Verifizierte Reviewer-Checkliste**
+   - Vollständige Tabelle aller Maßnahmen (`ID | Bereich | Maßnahme | Geänderte Dateien | Beleg | Reviewer-Status | Notiz`), optional filterbar nach Bereich (Performance, UI/UX, Code/Sonar, Security, Privacy, Release/CI, Technologie).
 
-8. **Offene manuelle Schritte & Follow-ups (falls vorhanden)**
+9. **Offene manuelle Schritte & Follow-ups (falls vorhanden)**
    - Klare To-do-Liste für externe Aktionen (z. B. Secret-Rotation, `SONAR_TOKEN`, GitHub-Org-Settings) mit konkreten Befehlen/Schritten.
 
 ---
