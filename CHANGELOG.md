@@ -3,6 +3,11 @@
 Alle nennenswerten Änderungen an `project-hardening-loop` werden hier dokumentiert.
 Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die Versionierung folgt [Semantic Versioning](https://semver.org/).
 
+## [1.0.18] - 2026-12-25
+
+### Behoben
+- **Release-Workflow:** Die Versionssynchronisierung bricht nicht mehr mit einem `SyntaxError` ab. Die Versionen 1.0.10 bis 1.0.17 sind deshalb nie auf npm oder als GitHub Release erschienen; ihre Änderungen sind in dieser Version enthalten.
+
 ## [1.0.17] - 2026-12-24
 
 ### Hinzugefügt
