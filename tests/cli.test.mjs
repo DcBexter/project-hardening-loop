@@ -149,8 +149,9 @@ test('CLI installiert nach --dest und mit --global ins Benutzerverzeichnis', (t)
   assert.equal(run(['--dest', 'eigene']).status, 0);
   assert.equal(existsSync(join(project, 'eigene', SKILL_NAME, 'SKILL.md')), true);
 
-  assert.equal(run(['--global', '-t', 'claude,antigravity']).status, 0);
+  assert.equal(run(['--global', '-t', 'claude,codex,antigravity']).status, 0);
   assert.equal(existsSync(join(home, '.claude', 'skills', SKILL_NAME, 'SKILL.md')), true);
+  assert.equal(existsSync(join(home, '.agents', 'skills', SKILL_NAME, 'SKILL.md')), true);
   assert.equal(existsSync(join(home, '.gemini', 'config', 'skills', SKILL_NAME, 'SKILL.md')), true);
   assert.equal(existsSync(join(project, '.claude')), false);
 
