@@ -48,7 +48,7 @@ Aufgaben:
 
 ## 3. Mindestbeleg je Bereich
 
-Fehlt der Beleg oder lässt er sich nicht nachvollziehen, lautet das Urteil höchstens PARTIAL.
+Fehlt der Beleg oder lässt er sich nicht nachvollziehen, lautet das Urteil höchstens PARTIAL. Ausnahme EXTERNAL_ACTION_REQUIRED: Hier ersetzt der Nachweis, dass nur der externe Rest fehlt, den Zielwert (z. B. Secret nur noch in der History, Rotation offen).
 
 - **Performance:** Vorher X ms → Nachher Y ms mit Kommando
 - **UI/UX:** Screenshot, CLI-Log oder A11y-Check
