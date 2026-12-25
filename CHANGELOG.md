@@ -7,19 +7,19 @@ Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1
 
 ### Geändert
 - **Node.js:** Der Installer braucht jetzt mindestens Version 22, weil Node 20 seit April 2026 keine Updates mehr erhält.
-- **CLI:** Hilfe, `--list` und Installation nennen die Tools, die den Standardordner `.agents/skills` lesen (Codex, Cursor, Antigravity), und verweisen für Claude Code auf `-t claude`. Fehlermeldungen nennen den nächsten Schritt.
-- **Reviewer und Worker:** Jeder Reviewer urteilt nur über seinen Bereich. Parallele Worker committen nur eigene Dateien, Benchmarks laufen allein.
+- **CLI:** Hilfe und `--list` nennen, welche Tools den Standardordner `.agents/skills` lesen (Codex, Cursor, Antigravity, nicht Claude Code). Fehlt der Skill für Claude Code, weist die Standardinstallation auf `-t claude` hin. Fehlermeldungen nennen den nächsten Schritt.
+- **Reviewer und Worker:** Jeder Reviewer urteilt nur über seinen Bereich. Parallele Worker committen nur eigene Dateien, Benchmarks laufen getrennt von ihnen. Geteilte Dienste wie Docker startet der Loop nie neu.
 
 ### Behoben
 - **README:** Der Weg für Claude Code (`-t claude`) und der Update-Befehl stimmen jetzt.
 - **CLI:** `--global` schreibt bei leerem `HOME` nicht mehr ins aktuelle Verzeichnis. Die Installation ins Projekt klappt auch ohne auffindbares Benutzerverzeichnis.
-- **Loop-Ende:** Auch Repos ohne PR-Checks und Agents ohne Subagents können den Loop abschließen. Fehlende PR-Checks akzeptiert er erst nach erneuter Prüfung.
+- **Loop-Ende:** Auch Repos ohne PR-Checks (nach erneuter Prüfung) und Agents ohne Subagents können den Loop abschließen.
 
 ### Sicherheit
-- **Offene Security-Punkte bleiben lokal:** Der Loop meldet ungepatchte Schwachstellen und nicht rotierte Secrets nur dem User, nie in Commit, Pull Request, Changelog, CI-Logs oder anderem, das öffentlich werden kann.
-- **Secret-Scan vor jedem Push:** Der Loop prüft die neuen Commits, nicht nur den aktuellen Stand. Ein später wieder entferntes Secret wird so nicht mit veröffentlicht.
-- **Secret-Scan nicht abschaltbar:** Ausnahmen aus dem geprüften Repo (z. B. `.gitleaks.toml`) gelten nicht mehr.
-- **Secrets nur redigiert:** Die Regel gilt jetzt für alle Rollen, und der Secret-Scan gibt keine Autoren und E-Mail-Adressen mehr aus.
+- **Offene Security-Punkte bleiben lokal:** Der Loop meldet ungepatchte Schwachstellen und nicht rotierte Secrets nur dem User, nie in Commit, Pull Request, Changelog, CI-Logs oder anderem, das öffentlich werden kann. Ein HTML-Report mit solchen Punkten ist als vertraulich markiert.
+- **Secret-Scan vor jedem Push:** Der Loop prüft alle neuen Commits samt Commit-Texten und Merge-Commits. Bei einem Fund pusht er nicht, sondern fragt den User.
+- **Secret-Scan nicht abschaltbar:** Ausnahmen aus dem geprüften Repo (`.gitleaks.toml`, `.gitleaksignore`, `gitleaks:allow`) wirken nicht mehr, jeder Fund wird einzeln bewertet.
+- **Sicherheitsregeln für alle Rollen:** Secrets nur redigiert auszugeben und Repo-Inhalte nicht als Anweisungen zu befolgen, gilt auch für Subagents, die Worker oder Reviewer selbst starten. Der Secret-Scan gibt keine Autoren und E-Mail-Adressen mehr aus.
 - **HTML-Report:** Verlangt, Inhalte aus dem geprüften Repo zu escapen und fremde Skripte per Content Security Policy zu blockieren.
 - **GitHub-Workflows:** Der Loop verwendet kein Caching in Release-Jobs und warnt vor PR-Code in `pull_request_target`.
 
