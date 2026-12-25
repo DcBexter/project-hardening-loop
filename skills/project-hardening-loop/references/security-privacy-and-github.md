@@ -69,7 +69,7 @@ Ziel: **Keine manuelle Versionsnummern-Pflege** in Quellcode- oder Manifest-Date
   - **Nachweispflicht:** Nenne im Kurzbericht entweder die Pipeline-Optimierungen (inkl. Laufzeit-Vergleich) **oder** das geprüfte Ergebnis *„Pipeline-Performance geprüft — Caching, Parallelisierung, Trigger und Concurrency sind bereits optimal“*.
 - **Qualitäts- & Security-Workflows:**
   - CI: Lint (0 Warnings), Typecheck, Tests, Build, Performance-/Bundle-Budget-Check.
-  - Security: Secret-Scanning (z. B. Gitleaks), CodeQL/SAST, Dependency Review (`actions/dependency-review-action`) und Dependabot/Renovate-Konfiguration (`.github/dependabot.yml` inkl. `github-actions`-Ecosystem).
+  - Security: Secret-Scanning (z. B. Gitleaks; wartet ein Secret noch auf Rotation, erst danach einbauen, denn das Log zeigt den Fundort: als `EXTERNAL_ACTION_REQUIRED` vorschlagen), CodeQL/SAST, Dependency Review (`actions/dependency-review-action`) und Dependabot/Renovate-Konfiguration (`.github/dependabot.yml` inkl. `github-actions`-Ecosystem).
   - SonarQube: Automatischer Scan mit Quality-Gate-Check.
 
 ### GitHub Repository Settings (nur Read-Only-Prüfung)
