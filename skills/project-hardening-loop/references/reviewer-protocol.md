@@ -35,13 +35,14 @@ Aufgaben:
    - VERIFIED: Umsetzung vorhanden, korrekt, hochwertig und belegt.
    - PARTIAL: Teilweise umgesetzt oder Beleg unvollständig.
    - REJECTED: Nicht umgesetzt, fehlerhaft, Regression oder Beleg widerspricht der Behauptung.
-   - EXTERNAL_ACTION_REQUIRED: Nur wenn du beides selbst geprüft hast: (a) alles, was lokal und im Code/Workflow möglich ist, ist umgesetzt und korrekt; (b) der verbleibende Schritt braucht nachweislich einen Zugang oder eine Entscheidung, die nur der User oder ein Dritter hat (z. B. fehlendes `SONAR_TOKEN`, fehlende GitHub-Admin-Rechte, Secret-Rotation beim Anbieter, zustimmungspflichtiger Technologiewechsel). Nenne den Schritt exakt. Aufwand, Zeitmangel oder ein lokal behebbarer Rest sind PARTIAL.
+   - EXTERNAL_ACTION_REQUIRED: Nur wenn du beides selbst geprüft hast: (a) alles, was lokal und im Code/Workflow möglich ist, ist umgesetzt und korrekt; (b) der verbleibende Schritt braucht nachweislich einen Zugang oder eine Entscheidung, die nur der User oder ein Dritter hat (z. B. fehlendes `SONAR_TOKEN`, fehlende GitHub-Admin-Rechte, Secret-Rotation beim Anbieter, zustimmungspflichtiger Technologiewechsel). Nenne den Schritt exakt. Eine laut Arbeitsprotokoll vom User hingenommene Lücke zählt ebenfalls. Aufwand, Zeitmangel oder ein lokal behebbarer Rest sind PARTIAL. Worker schlagen dieses Urteil nur vor.
+   - DROPPED: Vergibt nur der Advisor; übernimm es. Mit neuem Beleg, oder wenn die verworfene Änderung noch im Code steckt, vergibst du stattdessen PARTIAL.
 4. Suche aktiv nach noch offenen Optimierungspotenzialen in deinem Zuständigkeitsbereich.
    - Trenne streng zwischen BLOCKING (messbarer Nutzen, echtes Risiko, verletztes Gate) und NON-BLOCKING (reine Geschmacksfrage ohne nennenswerten Nutzen).
    - Ein belegter, noch nicht umgesetzter Technologiewechsel-Vorschlag ist NON-BLOCKING. `VERIFIED` heißt hier: Der Vorschlag ist korrekt belegt, nicht dass er umgesetzt ist.
 5. Gib am Ende exakt eine Statuszeile aus:
    - `STATUS: NEEDS_ITERATION` — falls mindestens ein Punkt PARTIAL/REJECTED ist oder mindestens ein BLOCKING-Finding existiert.
-   - `STATUS: CONVERGED` — nur wenn alle Checklistenpunkte VERIFIED oder EXTERNAL_ACTION_REQUIRED sind UND 0 BLOCKING-Findings existieren.
+   - `STATUS: CONVERGED` — nur wenn alle Checklistenpunkte VERIFIED, EXTERNAL_ACTION_REQUIRED oder DROPPED sind UND 0 BLOCKING-Findings existieren.
 
 ---
 

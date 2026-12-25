@@ -16,13 +16,13 @@ Erzeuge aus dem Arbeitsprotokoll einen **eigenständigen, lokal direkt im Browse
 ## Pflicht-Sektionen im HTML-Report
 
 1. **Header, PR-Link, CI-Status & KPI-Übersicht**
-   - Projektname, Branch, **prominenter klickbarer Link zum erstellten Pull Request** (`<a href="https://github.com/..." target="_blank" rel="noopener noreferrer">Pull Request #... öffnen</a>`, oder bei fehlendem Remote-Zugriff die exakten Push-/PR-Befehle), **PR-CI-Status** (z. B. Matrix/CodeQL/SonarQube grün), Datum, Ergebnis (`CONVERGED` oder deutlich hervorgehoben `NICHT KONVERGIERT` mit Restpunkten) und Anzahl der Loop-Iterationen.
+   - Projektname, Branch, **prominenter klickbarer Link zum erstellten Pull Request** (`<a href="https://github.com/..." target="_blank" rel="noopener noreferrer">Pull Request #... öffnen</a>`, oder bei fehlendem Remote-Zugriff die exakten Push-/PR-Befehle), **PR-CI-Status** (z. B. Matrix/CodeQL/SonarQube grün), Datum, Anzahl der Loop-Iterationen bis `CONVERGED`.
    - Status-Kacheln (KPI Cards) mit klaren Deltas:
      - Performance-Gewinn (z. B. Startup `-48 %`, p95 `-62 %`, Bundle `-35 %`)
      - SonarQube / Linter: `Vorher X → Nachher 0 Warnings`
      - Security & Secrets: `0 Secret-Findings`, `0 Critical/High Vulnerabilities`
      - Datenschutz: `Privacy-Audit bestanden`
-     - Reviewer-Checkliste: `X / N VERIFIED`, dazu Anzahl `EXTERNAL_ACTION_REQUIRED` und offene Punkte
+     - Reviewer-Checkliste: `X / N VERIFIED`, dazu Anzahl `EXTERNAL_ACTION_REQUIRED` und `DROPPED`
      - Ein nicht grünes Gate zeigt seinen echten Restwert und den Grund
 
 2. **Performance: Vorher → Nachher (alle getesteten Systeme)**
@@ -54,13 +54,12 @@ Erzeuge aus dem Arbeitsprotokoll einen **eigenständigen, lokal direkt im Browse
    - Bereits umgesetzte Library-Wechsel klar von offenen Vorschlägen trennen, die der User entscheiden muss. Ohne Vorschläge: „Keine Wechsel empfohlen“ mit kurzer Begründung.
 
 7. **Geprüft & bewusst verworfen (Trade-offs)**
-   - Kompakte Liste verworfener Experimente/Optimierungen mit kurzer Begründung (Messwert / Trade-off).
+   - Kompakte Liste verworfener Experimente/Optimierungen mit kurzer Begründung (Messwert / Trade-off), inkl. aller `DROPPED`-Punkte des Advisors.
 
 8. **Verifizierte Reviewer-Checkliste**
    - Vollständige Verifikations-Checkliste aus dem Arbeitsprotokoll mit allen Spalten, optional filterbar nach Bereich.
 
-9. **Offene manuelle Schritte & Follow-ups (falls vorhanden)**
-   - Follow-ups aus `NICHT KONVERGIERT` (Rest-Gates, offene Punkte) getrennt von externen Aktionen aufführen.
+9. **Offene manuelle Schritte (falls vorhanden)**
    - Klare To-do-Liste für externe Aktionen (z. B. Secret-Rotation, `SONAR_TOKEN`, GitHub-Org-Settings) mit konkreten Befehlen/Schritten.
 
 ---

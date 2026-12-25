@@ -136,7 +136,7 @@ Ein Vorschlag braucht mindestens einen dieser Belege:
 ### Selbst umsetzen oder nur vorschlagen
 - **Selbst umsetzen** nur, wenn **alles** zutrifft: einzelne Library (kein Framework), Verhalten durch Tests am Interface abgesichert, keine Änderung an gespeicherten Daten oder öffentlichen APIs, in einem atomaren Commit rückgängig zu machen.
 - **Nur vorschlagen:** Frameworks, Runtimes, Build-Systeme, **jedes Umsystem** und alles, was Daten migriert, Kosten verursacht oder den Betrieb ändert. Der User entscheidet; die Umsetzung erfolgt danach als eigener Auftrag mit eigenem PR.
-- **Harte Gates bleiben hart:** Lässt sich eine kritische/hohe Sicherheitslücke nur durch einen zustimmungspflichtigen Wechsel beheben, so weit wie möglich mitigieren, als `EXTERNAL_ACTION_REQUIRED` markieren und im Bericht unter **Offene manuelle Schritte** nennen.
+- **Harte Gates bleiben hart:** Lässt sich eine kritische/hohe Sicherheitslücke nur durch einen zustimmungspflichtigen Wechsel beheben, so weit wie möglich mitigieren und im Kurzbericht mit Nachweis als `EXTERNAL_ACTION_REQUIRED` vorschlagen.
 
 ### Format je Vorschlag
 `Ist → Vorschlag | Belegtes Problem | Nutzen | Aufwand | Risiko | Migrationsweg (inkl. Rückweg) | Empfehlung (jetzt / später / behalten)`
