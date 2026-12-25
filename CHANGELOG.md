@@ -3,6 +3,25 @@
 Alle nennenswerten Änderungen an `project-hardening-loop` werden hier dokumentiert.
 Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die Versionierung folgt [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Hinzugefügt
+- **CLI:** `--dry-run` zeigt an, wenn eine Installation schon existiert, und endet mit Exit-Code 1, wenn auch `--force` nicht helfen würde. `--option=wert` und kombinierte Kurzoptionen (`-gf`) funktionieren.
+
+### Geändert
+- **Strengere CLI-Argumente:** Unbekannte Ziele, `--dest` zusammen mit `--target`/`--global` und fehlende Werte werden abgelehnt statt still ignoriert. Pfade, die mit `-` beginnen, brauchen ein vorangestelltes `./`.
+- **Skill gekürzt:** Jede Regel steht nur noch an einer Stelle; `SKILL.md` ist rund 16 % kleiner.
+- **Loop-Ende:** Punkte, die nur extern lösbar sind (z. B. ein fehlender `SONAR_TOKEN`), blockieren den Pull Request nicht mehr. Nach 6 Iterationen ohne Konvergenz entsteht ein klar mit `[NICHT KONVERGIERT]` markierter PR, sofern Build und Tests grün sind.
+- **npm-Paket:** Enthält die Plugin-Manifeste (`.claude-plugin/`) nicht mehr.
+
+### Behoben
+- **Datenverlust durch `--force`:** Der Installer löscht weder die eigene Skill-Quelle noch fremde Dateien und Ordner am Ziel.
+- **Mehrere Ziele:** Alle Ziele werden geprüft, bevor das erste geschrieben wird.
+- **Absturz bei defekten Links:** Ein Link ins Leere am Ziel beendet den Installer nicht mehr ohne Meldung.
+- **Claude-Plugin:** Die Manifeste enthalten keine feste Version mehr, dadurch erhalten Plugin-Nutzer Updates.
+- **Release-Workflow:** Ein nach dem npm-Publish abgebrochenes Release lässt sich wiederholen.
+- **Secret-Scan-Anleitung:** Prüft Git-History und Arbeitsverzeichnis mit den aktuellen `gitleaks`-Befehlen.
+
 ## [1.0.18] - 2026-12-25
 
 ### Hinzugefügt
