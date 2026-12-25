@@ -10,21 +10,20 @@
   "minimumReleaseAge": "7 days",
   "prConcurrentLimit": 2,
   "rebaseWhen": "conflicted",
-  "automergeType": "pr",
+  "automerge": true,
   "automergeStrategy": "squash",
   "platformAutomerge": false,
+  "ignoreTests": true,
   "vulnerabilityAlerts": {
     "enabled": true,
-    "automerge": true,
     "schedule": ["at any time"],
     "minimumReleaseAge": null
   },
   "packageRules": [
     {
-      "description": "Kleine Updates gesammelt in einem PR, spart CI-Minuten",
+      "description": "Kleine Updates gesammelt in einem PR",
       "matchUpdateTypes": ["minor", "patch", "digest", "pinDigest"],
-      "groupName": "kleine Updates",
-      "automerge": true
+      "groupName": "kleine Updates"
     }
   ]
 }

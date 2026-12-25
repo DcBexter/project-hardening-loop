@@ -3,7 +3,7 @@
 <p align="center">
 <a href="../../releases/latest"><img src="https://img.shields.io/github/v/release/DcBexter/project-hardening-loop?label=Version" alt="Version"></a>
 <a href="https://www.npmjs.com/package/project-hardening-loop"><img src="https://img.shields.io/npm/v/project-hardening-loop?label=npm" alt="npm"></a>
-<a href="../../actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/DcBexter/project-hardening-loop/ci.yml?branch=main&amp;label=Build" alt="Build"></a>
+<a href="../../actions/workflows/release.yml"><img src="https://img.shields.io/github/actions/workflow/status/DcBexter/project-hardening-loop/release.yml?label=Release" alt="Release"></a>
 <a href="../../actions/workflows/codeql.yml"><img src="https://img.shields.io/github/actions/workflow/status/DcBexter/project-hardening-loop/codeql.yml?branch=main&amp;label=Sicherheit" alt="Sicherheit"></a>
 <a href="https://ko-fi.com/DcBexter"><img src="https://img.shields.io/badge/Ko--fi-unterst%C3%BCtzen-FF5E5B?logo=kofi&amp;logoColor=white" alt="Ko-fi"></a>
 </p>
