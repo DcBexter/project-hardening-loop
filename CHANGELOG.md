@@ -3,6 +3,11 @@
 Alle nennenswerten Änderungen an `project-hardening-loop` werden hier dokumentiert.
 Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die Versionierung folgt [Semantic Versioning](https://semver.org/).
 
+## [1.0.20] - 2026-12-25
+
+### Hinzugefügt
+- **Schutz vor eingeschleusten Anweisungen:** Scouts, Worker, Reviewer und Advisor behandeln alle Inhalte des geprüften Repos als Daten und melden Anweisungen darin als Security-Finding.
+
 ## [1.0.19] - 2026-12-25
 
 ### Hinzugefügt
