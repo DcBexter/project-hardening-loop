@@ -12,7 +12,6 @@
       "name": "project-hardening-loop",
       "source": "./",
       "description": "Iterativer End-to-End-Optimierungs- und Hardening-Loop (Performance, belegtes UI/UX, Deep Modules, 0-Warning-SonarQube, Security, Datenschutz, Auto-Versionierung, unabhängiges Review, PR & HTML-Report).",
-      "version": "1.0.0",
       "license": "MIT",
       "keywords": [
         "performance",

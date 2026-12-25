@@ -31,13 +31,12 @@
     "privacy"
   ],
   "bin": {
-    "project-hardening-loop": "./bin/cli.mjs"
+    "project-hardening-loop": "bin/cli.mjs"
   },
   "files": [
     "bin/",
     "lib/",
     "skills/",
-    ".claude-plugin/",
     "README.md",
     "LICENSE"
   ],

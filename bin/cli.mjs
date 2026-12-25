@@ -12,8 +12,8 @@ function printHelp() {
     '  -t, --target <name>  Ziel-Harness: agents (Standard), claude, codex, cursor, antigravity, all',
     '                       Mehrere Ziele kommagetrennt: --target claude,codex',
     '  -g, --global         Im Benutzerverzeichnis installieren statt im aktuellen Projekt',
-    '  -d, --dest <pfad>    Benutzerdefiniertes Skills-Zielverzeichnis',
-    '  -f, --force          Bestehende Installation überschreiben',
+    '  -d, --dest <pfad>    Benutzerdefiniertes Skills-Zielverzeichnis (nicht mit -t oder -g kombinierbar)',
+    '  -f, --force          Bestehende Installation dieses Skills samt eigener Dateien darin ersetzen',
     '      --dry-run        Nur Zielpfade anzeigen, nichts schreiben',
     '  -l, --list           Alle unterstützten Ziele und Pfade anzeigen',
     '  -v, --version        Version anzeigen',
@@ -25,6 +25,22 @@ function printHelp() {
     '  npx project-hardening-loop -t claude,codex -g  # Global für Claude Code & Codex',
   ];
   process.stdout.write(`${lines.join('\n')}\n`);
+}
+
+function describeResult({ destination, overwritten, isLink, leftover }, { dryRun, force }) {
+  const notes = [];
+  if (dryRun && overwritten) {
+    notes.push(force ? 'würde ersetzt' : 'existiert bereits, Installation nur mit --force');
+  }
+  if (isLink) {
+    notes.push('ersetzt Verknüpfung durch Kopie');
+  }
+  if (leftover) {
+    notes.push(`alte Fassung nicht löschbar, bitte selbst entfernen: ${leftover}`);
+  }
+  const status = overwritten ? '[aktualisiert]' : '[installiert]';
+  const suffix = notes.length > 0 ? ` (${notes.join('; ')})` : '';
+  return `${dryRun ? '[dry-run]' : status} ${destination}${suffix}`;
 }
 
 function main() {
@@ -49,8 +65,7 @@ function main() {
 
     const results = installSkill(options);
     for (const result of results) {
-      const prefix = result.dryRun ? '[dry-run]' : result.overwritten ? '[aktualisiert]' : '[installiert]';
-      process.stdout.write(`${prefix} ${result.destination}\n`);
+      process.stdout.write(`${describeResult(result, options)}\n`);
     }
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);

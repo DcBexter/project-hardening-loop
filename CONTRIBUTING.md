@@ -27,8 +27,10 @@ node bin/cli.mjs --target agents --dry-run  # Probelauf der Installation
 Die Versionierung erfolgt automatisch über Git-Tags:
 
 ```bash
-git tag v1.0.0
-git push origin v1.0.0
+git tag vX.Y.Z
+git push origin vX.Y.Z
 ```
 
-Der Release-Workflow (`.github/workflows/release.yml`) übernimmt die Tag-Version automatisch für das npm-Paket, testet, veröffentlicht mit npm Provenance und erstellt das GitHub Release.
+Der Release-Workflow (`.github/workflows/release.yml`) übernimmt die Tag-Version automatisch für das npm-Paket und `metadata.version` in `SKILL.md`, testet, veröffentlicht mit npm Provenance und erstellt das GitHub Release. Schlägt er fehl, lässt er sich gefahrlos erneut starten.
+
+Die Manifeste in `.claude-plugin/` enthalten bewusst keine `version`: Claude Code nimmt dann den Commit-SHA, sodass Plugin-Nutzer jeden Commit auf `main` als Update erhalten.

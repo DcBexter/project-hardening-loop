@@ -2,13 +2,13 @@
 
 ---
 
-## 0. Delete-First: Code-Entfernung hat höchste Priorität (bei 100 % Funktionalitätserhalt)
+## 0. Delete-First: erst streichen, dann vereinfachen (bei 100 % Funktionalitätserhalt)
 
-Bevor Code refaktoriert oder erweitert wird, gilt immer **erst streichen, dann vereinfachen — aber jede bestehende Funktionalität, jeder echte Edge Case und jedes gewollte Nutzerverhalten bleiben vollständig erhalten**:
+Vor jedem Refactoring oder Ausbau. Jede bestehende Funktionalität, jeder echte Edge Case und jedes gewollte Nutzerverhalten bleiben vollständig erhalten:
 
-- **Alles Überflüssige entfernen:** Totcode, unerreichbare Branches, ungenutzte Exports/Dateien/Assets, überflüssige Dependencies, auskommentierter Code, tote Feature-Flags und verwaiste Config-Optionen — niemals aktive Features oder dokumentiertes Verhalten streichen.
+- **Alles Überflüssige entfernen:** Totcode, unerreichbare Branches, ungenutzte Exports/Dateien/Assets, überflüssige Dependencies, auskommentierter Code, spekulative Parameter, tote Feature-Flags/Config-Switches und verwaiste Config-Optionen — niemals aktive Features oder dokumentiertes Verhalten streichen.
 - **Unnötige Indirektionen abbauen:** Flache Pass-Through-Wrapper, Einmal-Helper, spekulative Interfaces/Factories mit nur einem echten Anwendungsfall und redundantes Boilerplate inlinen oder löschen.
-- **Netto-Zeilen reduzieren:** Ziel jeder Iteration ist nach Möglichkeit **weniger, aber klarerer Code** (Netto-Löschung statt Aufblähung), ohne in unlesbares Code-Golf abzurutschen und ohne Verhaltens-Regressionen.
+- **Netto-Zeilen reduzieren:** Ziel jeder Iteration ist nach Möglichkeit **weniger, aber klarerer Code**: die einfachste, kürzeste Lösung, die ein Mensch sofort versteht, kein unlesbares Code-Golf.
 
 ---
 
@@ -22,10 +22,9 @@ Prüfe jede Datei systematisch auf Verständlichkeit ohne Kontext-Raten:
   - Booleans lesen sich als Prädikat (`isValid`, `hasPermission`, `shouldRetry`).
   - Funktionen starten mit einem präzisen Verb, das den Effekt klar benennt (`parseInvoiceDate`, `fetchActiveUsers`, `calculateNetTotal`), statt generischer Namen wie `handleData`, `process`, `doStuff`, `tmp`, `x`.
   - Veraltete Namen nach Refactorings konsequent umbenennen, damit Name und Implementierung nie auseinanderlaufen.
-- **So wenig Codezeilen wie möglich (bei voller Klarheit):** Weniger Code bedeutet weniger Bugs und geringere kognitive Last. Entferne Boilerplate, redundante Wrapper, unnötige Zwischenschichten und aufgeblähte Hilfskonstrukte — schreibe die einfachste, kürzeste Lösung, die ein Mensch sofort versteht (kein Code-Golf auf Kosten der Lesbarkeit).
 - **Konsistente Formatierung:** Automatischen Formatter (Prettier, Biome, Ruff, `gofmt`, `rustfmt`, `dart format`, `clang-format` etc.) konfigurieren und über das gesamte Projekt anwenden; Format-Check in CI erzwingen.
 - **Flacher, klarer Kontrollfluss:** Early Returns / Guard Clauses statt tiefer Verschachtelung; kurze, fokussierte Funktionen mit einer klaren Verantwortung; magische Zahlen/Strings in benannte Konstanten überführen.
-- **Kommentare mit Mehrwert:** Code erklärt das *Was*; Kommentare erklären nur das *Warum* (Invarianten, Trade-offs, externe Workarounds). Auskommentierten Totcode und veraltete Kommentare entfernen.
+- **Kommentare mit Mehrwert:** Code erklärt das *Was*; Kommentare erklären nur das *Warum* (Invarianten, Trade-offs, externe Workarounds). Veraltete Kommentare entfernen.
 
 ---
 
@@ -69,7 +68,7 @@ Klassifiziere Abhängigkeiten vor dem Deepening:
 
 Wende diese Prinzipien pragmatisch an (Lesbarkeit und Einfachheit gehen vor künstlicher Abstraktion):
 
-- **KISS (Keep It Simple, Stupid):** Überkonstruierte Abstraktionen, unnötige Indirektionen und tote Config-Switches vereinfachen.
+- **KISS & YAGNI:** nach Abschnitt 0; überkonstruierte Abstraktionen vereinfachen.
 - **DRY (Don't Repeat Yourself):** Echte Wissens- und Logik-Duplikate zusammenführen (Single Source of Truth), ohne zufällig ähnliche Dinge vorzeitig zu koppeln.
 - **SOLID:**
   - Klare Verantwortlichkeiten pro Modul/Klasse (SRP).
@@ -77,7 +76,6 @@ Wende diese Prinzipien pragmatisch an (Lesbarkeit und Einfachheit gehen vor kün
   - Korrekte Substituierbarkeit von Interfaces/Subtypen (LSP).
   - Schlanke, zweckgebundene Schnittstellen (ISP).
   - Abhängigkeiten gegen Abstraktionen statt harter Implementierungen, wo Testbarkeit/Austauschbarkeit zählt (DIP).
-- **YAGNI:** Ungenutzte Features, Dead Code, unbenutzte Exports und spekulative Parameter entfernen.
 - **Fail Fast & saubere Fehlerbehandlung:** Eingaben an Systemgrenzen validieren; Fehler explizit, typisiert und kontextreich behandeln (keine stillen leeren `catch`-Blöcke).
 - **Testbarkeit & Determinismus:** Seiteneffekte isolieren, Zeit/Zufall/Netzwerk injizierbar halten, Tests deterministisch und schnell gestalten.
 
@@ -88,7 +86,8 @@ Wende diese Prinzipien pragmatisch an (Lesbarkeit und Einfachheit gehen vor kün
 ### Konfiguration prüfen & härten
 
 1. Prüfe bzw. erstelle `sonar-project.properties` (oder Build-Plugin-Config für Maven/Gradle/.NET) mit sauberen Source-, Test- und Coverage-Pfaden (`sonar.sources`, `sonar.tests`, `sonar.exclusions` nur für echte Build-Artefakte/Generated Code, **keine** Ausblendung von Produktivcode).
-2. Konfiguriere ein **strenges Quality Gate**:
+2. Aktiviere je Sprache das Qualitätsprofil **`Sonar way comprehensive`**, sofern vorhanden: Der Default `Sonar way core` meldet bei bekannten Issues 0. Auf einem geteilten Server nur mit Freigabe des Users umstellen.
+3. Konfiguriere ein **strenges Quality Gate**:
    - Bugs: `0`
    - Vulnerabilities: `0`
    - Security Hotspots Reviewed: `100 %`
@@ -96,14 +95,14 @@ Wende diese Prinzipien pragmatisch an (Lesbarkeit und Einfachheit gehen vor kün
    - Duplicated Lines Density: `< 3 %`
    - Aussagekräftige Verhaltens-Testabdeckung für Kernlogik und kritische Pfade (Qualität vor künstlichem Coverage-Padding)
    - Kognitive Komplexität pro Funktion niedrig halten (Ziel `<= 15`).
-3. Integriere den SonarQube-Scan in den GitHub-Workflow (inkl. Quality-Gate-Wait `sonar.qualitygate.wait=true`, sodass PRs/Builds bei jedem Issue rot werden).
+4. Integriere den SonarQube-Scan in den GitHub-Workflow (inkl. Quality-Gate-Wait `sonar.qualitygate.wait=true`, sodass PRs/Builds bei jedem Issue rot werden).
 
 ### Ausführung & Behebungs-Loop
 
 - **Wenn SonarQube / SonarCloud erreichbar ist** (lokaler Docker-Container, SonarScanner CLI oder CI-Integration):
   - Führe den Scan aus, exportiere die Issue-Liste und behebe jedes Issue im Code (keine `NOSONAR`-Suppressions außer bei nachweisbarem False Positive mit schriftlicher Begründung).
   - Wiederhole den Scan, bis das Quality Gate `PASSED` meldet und **0 Warnings / 0 Issues** offen sind.
-  - Falls ein lokaler SonarQube-Docker-Container eigens für den Lauf gestartet wurde, stoppe/entferne ihn am Ende wieder, um RAM und Speicherplatz freizugeben.
+  - Einen eigens für den Lauf gestarteten SonarQube-Docker-Container im Kurzbericht nennen: Der Reviewer braucht ihn noch, die Hauptsession stoppt/entfernt ihn in Phase 5.
 - **Wenn kein SonarQube-Server verbunden ist:**
   - Richte `sonar-project.properties` + GitHub-Workflow vollständig ein.
   - Führe zusätzlich die strengstmögliche lokale statische Analyse für den Stack aus (z. B. `eslint --max-warnings=0` inkl. `sonarjs`-Regeln, `tsc --noEmit` im `strict`-Mode, `ruff check`, `mypy --strict`, `cargo clippy -- -D warnings`, `golangci-lint`, `dart analyze --fatal-infos`, `dotnet build /warnaserror`), bis **0 Errors und 0 Warnings** übrig sind.
@@ -138,7 +137,7 @@ Ein Vorschlag braucht mindestens einen dieser Belege:
 ### Selbst umsetzen oder nur vorschlagen
 - **Selbst umsetzen** nur, wenn **alles** zutrifft: einzelne Library (kein Framework), Verhalten durch Tests am Interface abgesichert, keine Änderung an gespeicherten Daten oder öffentlichen APIs, in einem atomaren Commit rückgängig zu machen.
 - **Nur vorschlagen:** Frameworks, Runtimes, Build-Systeme, **jedes Umsystem** und alles, was Daten migriert, Kosten verursacht oder den Betrieb ändert. Der User entscheidet; die Umsetzung erfolgt danach als eigener Auftrag mit eigenem PR.
-- **Harte Gates bleiben hart:** Lässt sich eine kritische/hohe Sicherheitslücke nur durch einen zustimmungspflichtigen Wechsel beheben, so weit wie möglich mitigieren, als `EXTERNAL_ACTION_REQUIRED` markieren und im Bericht unter **Offene manuelle Schritte** nennen.
+- **Harte Gates bleiben hart:** Lässt sich eine kritische/hohe Sicherheitslücke nur durch einen zustimmungspflichtigen Wechsel beheben, so weit wie möglich mitigieren und im Kurzbericht mit Nachweis als `EXTERNAL_ACTION_REQUIRED` vorschlagen.
 
 ### Format je Vorschlag
 `Ist → Vorschlag | Belegtes Problem | Nutzen | Aufwand | Risiko | Migrationsweg (inkl. Rückweg) | Empfehlung (jetzt / später / behalten)`

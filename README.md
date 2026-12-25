@@ -17,13 +17,13 @@ Für Antigravity, Claude Code, Codex CLI und Cursor — kostenlos, offline-fähi
 
 1. **Cross-Platform-Performance (höchste Priorität):** Messbare Optimierung von Startup, Hot Paths, Speicherverbrauch, Bundle-/Binary-Größe und Build-Zeiten mit reproduzierbaren Vorher/Nachher-Benchmarks.
 2. **Klares UI & klare UX (höchste Priorität):** Systematische Prüfung von Web-, Desktop-, Mobile- und CLI-Oberflächen (Viewports, Light/Dark, Loading/Empty/Error-States, Accessibility, 0 Console-Errors) mit realen Testbelegen.
-3. **Delete-First, Architektur (Deep Modules) & Einheitlichkeit:** Code-Entfernung hat oberste Priorität (Totcode, ungenutzte Dependencies, redundante Wrapper und Boilerplate zuerst radikal abbauen), vollständiger Repo-Scan inkl. Legacy-Bereichen (priorisiert nach Impact statt `git log`-Tunnelblick), flache Module zu tiefen Modulen konsolidieren, einheitliches Domänen-Vokabular & konsistente API-Pfade, KISS/DRY/SOLID/YAGNI sowie nur sinnvolle Verhaltens-Tests (kein Coverage-Theater).
+3. **Delete-First, Architektur (Deep Modules) & Einheitlichkeit:** Vor jedem Umbau zuerst Totcode, ungenutzte Dependencies, redundante Wrapper und Boilerplate abbauen, vollständiger Repo-Scan inkl. Legacy-Bereichen (priorisiert nach Impact statt `git log`-Tunnelblick), flache Module zu tiefen Modulen konsolidieren, einheitliches Domänen-Vokabular & konsistente API-Pfade, KISS/DRY/SOLID/YAGNI sowie nur sinnvolle Verhaltens-Tests (kein Coverage-Theater).
 4. **SonarQube (Zero-Warning-Gate):** Strenges Quality Gate bis **0 Warnings / 0 Bugs / 0 Vulnerabilities / 0 Code Smells** (inkl. lokalem 0-Warning-Fallback, falls kein SonarQube-Server verbunden ist).
 5. **Security-Review-Loop & Secret-Scanning:** Code + komplette Git-History nach Secrets durchsuchen, Dependency-/OWASP-Checks, GitHub-Workflow-Hardening (SHA-Pinning, Least Privilege, Injection-Schutz) und Repo-Settings.
 6. **Datenschutz (Privacy by Design):** Datenminimierung, keine ungefragte Telemetrie, keine PII in Logs, sichere lokale Speicherung und klare Transparenz über ausgehende Verbindungen.
 7. **Automatische Release-Versionierung:** Pipeline-gestützte Versionierung statt manueller Nummern-Pflege.
 8. **Technologiewechsel-Vorschläge:** Prüft Libraries, Frameworks und alle Umsysteme (Datenbank, Auth, Hosting, CI, Dritt-APIs …) und empfiehlt Wechsel nur bei belegtem Problem — größere Wechsel werden vorgeschlagen, nie ungefragt umgesetzt.
-9. **Dünner Koordinator, Schwarm-Parallelisierung & Token-Effizienz:** Die Hauptsession orchestriert nur und implementiert nicht selbst — alle Scans, disjunkten Optimierungs-Implementierungen, 3 unabhängigen Reviews und der HTML-Report laufen in spezialisierten Schwarm-Workern mit eigenem Kontext; bei `CONVERGED` entstehen ein Commit-für-Commit reviewbarer PR und ein offline-fähiger Single-File-HTML-Report mit eingebetteten Vorher→Nachher-Screenshots und Benchmarks.
+9. **Dünner Koordinator, Schwarm-Parallelisierung & Token-Effizienz:** Die Hauptsession orchestriert nur und implementiert nicht selbst — alle Scans, disjunkten Optimierungs-Implementierungen, 3 unabhängigen Reviews und der HTML-Report laufen in spezialisierten Schwarm-Workern mit eigenem Kontext; konvergiert der Loop nach 6 Iterationen nicht, entscheidet ein Advisor auf einem höheren Modell jeden offenen Punkt; bei `CONVERGED` entstehen ein Commit-für-Commit reviewbarer PR und ein offline-fähiger Single-File-HTML-Report mit eingebetteten Vorher→Nachher-Screenshots und Benchmarks.
 
 ## Installieren
 
@@ -44,6 +44,9 @@ npx project-hardening-loop --global
 
 # Gezielt für Claude Code & Codex CLI installieren
 npx project-hardening-loop --target claude,codex --global
+
+# Bestehende Installation aktualisieren (ohne --force wird nichts überschrieben)
+npx project-hardening-loop@latest --force
 
 # Alle verfügbaren Ziele anzeigen
 npx project-hardening-loop --list

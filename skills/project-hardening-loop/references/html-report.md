@@ -1,6 +1,6 @@
 # Self-Contained HTML-Abschlussbericht — Spezifikation
 
-Am Ende des Loops (nach `CONVERGED`) erzeugt der Agent einen **eigenständigen, lokal direkt im Browser öffenbaren HTML-Bericht** (z. B. `hardening-report.html` im temporären Arbeits-/Artifact-Verzeichnis — **nicht** versehentlich in den Git-PR committen, sofern der User es nicht ausdrücklich wünscht).
+Erzeuge aus dem Arbeitsprotokoll einen **eigenständigen, lokal direkt im Browser öffenbaren HTML-Bericht** unter `<tmpdir>/hardening-report-<timestamp>.html` (OS-Temp- oder Artifact-Verzeichnis, **nicht** in den Git-PR committen, sofern der User es nicht ausdrücklich wünscht).
 
 ---
 
@@ -22,7 +22,8 @@ Am Ende des Loops (nach `CONVERGED`) erzeugt der Agent einen **eigenständigen, 
      - SonarQube / Linter: `Vorher X → Nachher 0 Warnings`
      - Security & Secrets: `0 Secret-Findings`, `0 Critical/High Vulnerabilities`
      - Datenschutz: `Privacy-Audit bestanden`
-     - Reviewer-Checkliste: `N / N VERIFIED`
+     - Reviewer-Checkliste: `X / N VERIFIED`, dazu Anzahl `EXTERNAL_ACTION_REQUIRED` und `DROPPED`
+     - Ein nicht grünes Gate zeigt seinen echten Restwert und den Grund
 
 2. **Performance: Vorher → Nachher (alle getesteten Systeme)**
    - Vergleichstabelle mit Umgebung (OS, Architektur, Runtime), Kommando, Baseline, Ergebnis, Delta (`%` und absolut).
@@ -49,22 +50,21 @@ Am Ende des Loops (nach `CONVERGED`) erzeugt der Agent einen **eigenständigen, 
    - Zusammenfassung der automatischen Release-Pipeline, GitHub-Workflow-Härtung (SHA-Pinning, `permissions`, Repo-Settings) **sowie verpflichtender Befund zur CI/CD-Pipeline-Performance** (Laufzeit-Optimierungen durch Caching/Parallelisierung/Trigger Vorher→Nachher **oder** expliziter Nachweis, dass die Pipeline bereits optimal aufgestellt ist).
 
 6. **Empfohlene Technologiewechsel (Libraries & Umsysteme)**
-   - Tabelle: `Ist → Vorschlag | Belegtes Problem (mit Quelle) | Nutzen | Aufwand | Risiko | Migrationsweg | Empfehlung (jetzt / später / behalten)`.
+   - Vorschlagstabelle aus dem Arbeitsprotokoll mit allen Spalten und Quellen.
    - Bereits umgesetzte Library-Wechsel klar von offenen Vorschlägen trennen, die der User entscheiden muss. Ohne Vorschläge: „Keine Wechsel empfohlen“ mit kurzer Begründung.
 
 7. **Geprüft & bewusst verworfen (Trade-offs)**
-   - Kompakte Liste verworfener Experimente/Optimierungen mit kurzer Begründung (Messwert / Trade-off), damit weder Mensch noch künftige Agent-Läufe dieselben Sackgassen erneut testen.
+   - Kompakte Liste verworfener Experimente/Optimierungen mit kurzer Begründung (Messwert / Trade-off), inkl. aller `DROPPED`-Punkte des Advisors.
 
 8. **Verifizierte Reviewer-Checkliste**
-   - Vollständige Tabelle aller Maßnahmen (`ID | Bereich | Maßnahme | Geänderte Dateien | Beleg | Reviewer-Status | Notiz`), optional filterbar nach Bereich (Performance, UI/UX, Code/Sonar, Security, Privacy, Release/CI, Technologie).
+   - Vollständige Verifikations-Checkliste aus dem Arbeitsprotokoll mit allen Spalten, optional filterbar nach Bereich.
 
-9. **Offene manuelle Schritte & Follow-ups (falls vorhanden)**
+9. **Offene manuelle Schritte (falls vorhanden)**
    - Klare To-do-Liste für externe Aktionen (z. B. Secret-Rotation, `SONAR_TOKEN`, GitHub-Org-Settings) mit konkreten Befehlen/Schritten.
 
 ---
 
 ## Verifikation & automatisches Öffnen im Browser
 
-- Prüfe den generierten Report (alle Base64-Bilder nicht leer, klickbarer PR-Link gesetzt, keine Platzhalter wie `TODO`/`TBD`, keine externen Asset-/CDN-URLs).
-- Speichere die Datei im OS-Temp- oder Artifact-Verzeichnis (z. B. `<tmpdir>/hardening-report-<timestamp>.html`), damit sie nicht im Repo landet.
-- **Präsentiere den Report automatisch im Browser** (`start "" "<pfad>"` unter Windows, `open "<pfad>"` unter macOS, `xdg-open "<pfad>"` unter Linux — bzw. im integrierten Browser des Harnesses, falls lokal verfügbar) und gib den absoluten Pfad zusätzlich im Abschlussbericht an.
+- Prüfe den generierten Report (alle Base64-Bilder nicht leer, alle Metriken eingetragen, klickbarer PR-Link oder Fallback-Befehle gesetzt, keine Platzhalter wie `TODO`/`TBD`, keine externen Asset-/CDN-URLs).
+- **Präsentiere den Report automatisch im Browser** (Windows: `Invoke-Item "<pfad>"` in PowerShell, `start "" "<pfad>"` in cmd/Git Bash; `open "<pfad>"` unter macOS; `xdg-open "<pfad>"` unter Linux — bzw. im integrierten Browser des Harnesses, falls lokal verfügbar; nur in reinen Headless-/SSH-Umgebungen entfällt das Öffnen) und melde der Hauptsession den absoluten Pfad.
