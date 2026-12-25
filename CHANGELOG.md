@@ -3,6 +3,24 @@
 Alle nennenswerten Änderungen an `project-hardening-loop` werden hier dokumentiert.
 Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die Versionierung folgt [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Geändert
+- **Node.js:** Der Installer braucht jetzt mindestens Version 22, weil Node 20 seit April 2026 keine Updates mehr erhält.
+- **CLI:** Hilfe, `--list` und Installation nennen die Tools, die den Standardordner `.agents/skills` lesen (Codex, Cursor, Antigravity), und verweisen für Claude Code auf `-t claude`. Fehlermeldungen nennen den nächsten Schritt.
+- **Reviewer und Worker:** Jeder Reviewer urteilt nur über seinen Bereich. Parallele Worker committen nur eigene Dateien, Benchmarks laufen allein.
+
+### Behoben
+- **README:** Der Weg für Claude Code (`-t claude`) und der Update-Befehl stimmen jetzt.
+- **CLI:** `--global` schreibt bei leerem `HOME` nicht mehr ins aktuelle Verzeichnis.
+- **Loop-Ende:** Auch Repos ohne PR-Checks und Agents ohne Subagents können den Loop abschließen.
+
+### Sicherheit
+- **Offene Security-Punkte bleiben lokal:** Der Loop meldet ungepatchte Schwachstellen und nicht rotierte Secrets nur dem User, nie in Commit, Pull Request oder Changelog.
+- **Secrets nur redigiert:** Die Regel gilt jetzt für alle Rollen, und der Secret-Scan gibt keine Autoren und E-Mail-Adressen mehr aus.
+- **HTML-Report:** Verlangt, Inhalte aus dem geprüften Repo zu escapen und fremde Skripte per Content Security Policy zu blockieren.
+- **GitHub-Workflows:** Der Loop verwendet kein Caching in Release-Jobs und warnt vor PR-Code in `pull_request_target`.
+
 ## [1.0.20] - 2026-12-25
 
 ### Hinzugefügt
