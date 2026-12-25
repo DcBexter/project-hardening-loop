@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
@@ -8,6 +8,27 @@ import { installSkill, listTargets, parseCliArgs } from '../lib/installer.mjs';
 
 const REPO_ROOT = resolve(import.meta.dirname, '..');
 const CLI_PATH = join(REPO_ROOT, 'bin', 'cli.mjs');
+const SKILL_NAME = 'project-hardening-loop';
+
+function createSandbox(t) {
+  const root = mkdtempSync(join(tmpdir(), 'phl-test-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const home = join(root, 'home');
+  const project = join(root, 'project');
+  mkdirSync(home);
+  mkdirSync(project);
+  const run = (args, { cwd = project, cliPath = CLI_PATH } = {}) => {
+    const env = { ...process.env, HOME: home, USERPROFILE: home };
+    return spawnSync(process.execPath, [cliPath, ...args], { cwd, env, encoding: 'utf8' });
+  };
+  return { root, home, project, run };
+}
+
+function assertRefused(result, message) {
+  assert.equal(result.status, 1, `${result.stdout}${result.stderr}`);
+  assert.match(result.stderr, message);
+  assert.equal(result.stdout, '');
+}
 
 test('SKILL.md und alle referenzierten Dateien existieren', () => {
   const skillDir = join(REPO_ROOT, 'skills', 'project-hardening-loop');
@@ -67,4 +88,83 @@ test('CLI --help, --version, --list und --dry-run funktionieren ohne Fehler', ()
 
   const dryOut = execFileSync(process.execPath, [CLI_PATH, '--dry-run', '-t', 'agents'], { encoding: 'utf8' });
   assert.match(dryOut, /\[dry-run\]/);
+});
+
+test('CLI installiert nach --dest und mit --global ins Benutzerverzeichnis', (t) => {
+  const { home, project, run } = createSandbox(t);
+  assert.equal(run(['--dest', 'eigene']).status, 0);
+  assert.equal(existsSync(join(project, 'eigene', SKILL_NAME, 'SKILL.md')), true);
+
+  assert.equal(run(['--global', '-t', 'claude,antigravity']).status, 0);
+  assert.equal(existsSync(join(home, '.claude', 'skills', SKILL_NAME, 'SKILL.md')), true);
+  assert.equal(existsSync(join(home, '.gemini', 'config', 'skills', SKILL_NAME, 'SKILL.md')), true);
+  assert.equal(existsSync(join(project, '.claude')), false);
+
+  const preview = run(['--dest', 'eigene', '--dry-run']);
+  assert.equal(preview.status, 0);
+  assert.match(preview.stdout, /--force/);
+});
+
+test('--force löscht nie die eigene Skill-Quelle', (t) => {
+  const { root, run } = createSandbox(t);
+  const repo = join(root, SKILL_NAME);
+  for (const path of ['bin', 'lib', 'skills', 'package.json']) {
+    cpSync(join(REPO_ROOT, path), join(repo, path), { recursive: true });
+  }
+  mkdirSync(join(repo, '.claude'));
+  symlinkSync(join(repo, 'skills'), join(repo, '.claude', 'skills'), 'junction');
+
+  const selfTargets = [
+    ['-d', 'skills'],
+    ['-t', 'claude'],
+    ['-d', join('skills', SKILL_NAME, 'neu')],
+    ['-d', '..'],
+  ];
+  for (const args of selfTargets) {
+    assertRefused(run([...args, '-f'], { cwd: repo, cliPath: join(repo, 'bin', 'cli.mjs') }), /Skill-Quelle/);
+    assert.equal(existsSync(join(repo, 'skills', SKILL_NAME, 'SKILL.md')), true, args.join(' '));
+  }
+});
+
+test('--force ersetzt nur diesen Skill und löscht nicht durch Verknüpfungen', (t) => {
+  const { project, run } = createSandbox(t);
+  const foreignFile = join(project, 'ordner', SKILL_NAME, 'notizen.txt');
+  mkdirSync(join(project, 'ordner', SKILL_NAME), { recursive: true });
+  writeFileSync(foreignFile, 'fremd');
+  assertRefused(run(['-d', 'ordner', '-f']), /keine Installation/);
+  assert.equal(existsSync(foreignFile), true);
+
+  mkdirSync(join(project, 'datei'));
+  writeFileSync(join(project, 'datei', SKILL_NAME), 'fremd');
+  assertRefused(run(['-d', 'datei', '-f']), /keine Installation/);
+  assert.equal(readFileSync(join(project, 'datei', SKILL_NAME), 'utf8'), 'fremd');
+
+  const linkTarget = join(project, 'original', SKILL_NAME);
+  const link = join(project, 'verknuepft', SKILL_NAME);
+  assert.equal(run(['-d', 'original']).status, 0);
+  mkdirSync(join(project, 'verknuepft'));
+  symlinkSync(linkTarget, link, 'junction');
+  const replaced = run(['-d', 'verknuepft', '-f']);
+  assert.equal(replaced.status, 0, replaced.stderr);
+  assert.match(replaced.stdout, /Verknüpfung/);
+  assert.equal(lstatSync(link).isSymbolicLink(), false);
+  assert.equal(existsSync(join(linkTarget, 'SKILL.md')), true);
+});
+
+test('Bei mehreren Zielen verhindert ein Konflikt jede Installation', (t) => {
+  const { project, run } = createSandbox(t);
+  assert.equal(run(['-t', 'agents']).status, 0);
+  assertRefused(run(['-t', 'claude,agents']), /existiert bereits/);
+  assert.equal(existsSync(join(project, '.claude')), false);
+});
+
+test('Hängende Verknüpfung am Ziel wird gemeldet und mit --force ersetzt', (t) => {
+  const { project, run } = createSandbox(t);
+  const link = join(project, 'x', SKILL_NAME);
+  mkdirSync(join(project, 'x'));
+  symlinkSync(join(project, 'fehlt'), link, 'junction');
+  assertRefused(run(['-d', 'x']), /existiert bereits/);
+  assert.equal(run(['-d', 'x', '-f']).status, 0);
+  assert.equal(lstatSync(link).isSymbolicLink(), false);
+  assert.equal(existsSync(join(link, 'SKILL.md')), true);
 });
