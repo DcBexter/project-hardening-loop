@@ -117,7 +117,7 @@ test('--help und --list passen in 80 Spalten, --version nennt die Paketversion',
 });
 
 test('Ohne Claude Code als Ziel nennt die Ausgabe den Weg dorthin', (t) => {
-  const { project, run } = createSandbox(t);
+  const { home, project, run } = createSandbox(t);
   assert.match(run(['--dry-run']).stdout, /Claude Code liest \.agents\/skills nicht.*\n.* -t claude\n$/);
   assert.match(run(['--dry-run', '-g']).stdout, / -t claude -g\n$/);
   for (const args of [['-t', 'agents,claude'], ['-t', 'all'], ['-t', 'codex'], ['-d', 'x']]) {
@@ -125,7 +125,9 @@ test('Ohne Claude Code als Ziel nennt die Ausgabe den Weg dorthin', (t) => {
   }
   assert.deepEqual(readdirSync(project), []);
 
-  for (const scope of [[], ['-g']]) {
+  for (const [scope, base] of [[[], project], [['-g'], home]]) {
+    mkdirSync(join(base, '.claude', 'skills', 'anderer-skill'), { recursive: true });
+    assert.match(run(['--dry-run', ...scope]).stdout, /Hinweis/, `Nur ein anderer Claude-Skill da ${scope}`);
     assert.equal(run(['-t', 'claude', ...scope]).status, 0);
     assert.doesNotMatch(run(['--dry-run', ...scope]).stdout, /Hinweis/, `Claude schon installiert ${scope}`);
   }
