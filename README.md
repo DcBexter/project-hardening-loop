@@ -27,6 +27,8 @@ Für Antigravity, Claude Code, Codex CLI und Cursor — kostenlos, offline-fähi
 
 ## Installieren
 
+Für die beiden `npx`-Wege wird [Node.js](https://nodejs.org/) ab Version 22 gebraucht (`skills` CLI: ab 22.20).
+
 ### Über `skills` CLI (Claude Code, Codex CLI, Cursor, Antigravity)
 
 ```bash
@@ -36,27 +38,30 @@ npx skills add DcBexter/project-hardening-loop
 ### Über npm / `npx` (ohne Laufzeitabhängigkeiten)
 
 ```bash
-# Projekt-lokal (.agents/skills/project-hardening-loop/)
+# Claude Code: ins Projekt (.claude/skills/)
+npx project-hardening-loop -t claude
+
+# Codex, Cursor und Antigravity: ins Projekt (.agents/skills/, liest Claude Code nicht)
 npx project-hardening-loop
 
-# Global im Benutzerverzeichnis (~/.agents/skills/project-hardening-loop/)
-npx project-hardening-loop --global
+# Global im Benutzerverzeichnis statt im Projekt: -g ergänzen, mehrere Ziele mit Komma trennen
+npx project-hardening-loop -t claude,codex -g
 
-# Gezielt für Claude Code & Codex CLI installieren
-npx project-hardening-loop --target claude,codex --global
-
-# Bestehende Installation aktualisieren (ohne --force wird nichts überschrieben)
-npx project-hardening-loop@latest --force
-
-# Alle verfügbaren Ziele anzeigen
+# Alle Ziele mit Tools und Pfaden anzeigen
 npx project-hardening-loop --list
+```
+
+**Aktualisieren:** denselben Befehl mit denselben Optionen (`-t`, `-g`) wie bei der Installation ausführen, mit `@latest` und `--force`. Das ersetzt auch eigene Dateien im Skill-Ordner. Beispiel:
+
+```bash
+npx project-hardening-loop@latest -t claude -g --force
 ```
 
 ### Claude Code Plugin-Marktplatz
 
 ```bash
 claude plugin marketplace add DcBexter/project-hardening-loop
-claude plugin install project-hardening-loop
+claude plugin install project-hardening-loop@dcbexter-skills
 ```
 
 ## So geht’s
