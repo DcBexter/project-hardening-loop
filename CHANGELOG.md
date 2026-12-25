@@ -18,7 +18,7 @@ Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1
 ### Sicherheit
 - **Offene Security-Punkte bleiben lokal:** Der Loop meldet ungepatchte Schwachstellen und nicht rotierte Secrets nur dem User, nie in Commit, Pull Request, Changelog, CI-Logs oder anderem, das öffentlich werden kann. Ein HTML-Report mit solchen Punkten ist als vertraulich markiert.
 - **Secret-Scan vor jedem Push:** Der Loop prüft alle neuen Commits samt Commit-Texten und Merge-Commits. Bei einem Fund pusht er nicht, sondern fragt den User.
-- **Secret-Scan nicht abschaltbar:** Ausnahmen aus dem geprüften Repo (`.gitleaks.toml`, `.gitleaksignore`, `gitleaks:allow`) wirken nicht mehr, jeder Fund wird einzeln bewertet.
+- **Secret-Scan nicht abschaltbar:** Ausnahmen aus dem geprüften Repo (`.gitleaks.toml`, `.gitleaksignore`, `gitleaks:allow`) schalten ihn nicht mehr ab, jeder Fund wird einzeln bewertet.
 - **Sicherheitsregeln für alle Rollen:** Secrets nur redigiert auszugeben und Repo-Inhalte nicht als Anweisungen zu befolgen, gilt auch für Subagents, die Worker oder Reviewer selbst starten. Der Secret-Scan gibt keine Autoren und E-Mail-Adressen mehr aus.
 - **HTML-Report:** Verlangt, Inhalte aus dem geprüften Repo zu escapen und fremde Skripte per Content Security Policy zu blockieren.
 - **GitHub-Workflows:** Der Loop verwendet kein Caching in Release-Jobs und warnt vor PR-Code in `pull_request_target`.
