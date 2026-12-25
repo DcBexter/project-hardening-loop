@@ -44,18 +44,21 @@ test('SKILL.md und alle referenzierten Dateien existieren', () => {
   }
 });
 
-test('Claude-Plugin- und Marketplace-Manifeste sind gültiges JSON', () => {
-  const plugin = JSON.parse(readFileSync(join(REPO_ROOT, '.claude-plugin', 'plugin.json'), 'utf8'));
-  const marketplace = JSON.parse(readFileSync(join(REPO_ROOT, '.claude-plugin', 'marketplace.json'), 'utf8'));
-  assert.equal(plugin.name, 'project-hardening-loop');
-  assert.equal(marketplace.plugins[0].name, 'project-hardening-loop');
+test('Claude-Plugin- und Marketplace-Manifeste sind gültig und ohne feste Version', () => {
+  const [plugin, marketplace] = ['plugin.json', 'marketplace.json'].map((file) => (
+    JSON.parse(readFileSync(join(REPO_ROOT, '.claude-plugin', file), 'utf8'))
+  ));
+  for (const manifest of [plugin, marketplace.plugins[0]]) {
+    assert.equal(manifest.name, SKILL_NAME);
+    // Claude Code vergleicht eine feste Version statt des Commits: Plugin-Nutzer sähen keine Updates mehr.
+    assert.equal(Object.hasOwn(manifest, 'version'), false);
+  }
 });
 
-test('parseCliArgs verarbeitet Standard-, Multi-Target- und Fehlerfälle', () => {
+test('parseCliArgs verarbeitet Standard und mehrere Ziele', () => {
   assert.deepEqual(parseCliArgs([]).targets, ['agents']);
   assert.deepEqual(parseCliArgs(['-t', 'claude,codex', '-g']).targets, ['claude', 'codex']);
   assert.equal(parseCliArgs(['-t', 'claude', '-g']).global, true);
-  assert.throws(() => parseCliArgs(['--unknown-flag']), /Unbekannte Option/);
 });
 
 test('CLI lehnt ungültige Ziele, Kombinationen und Werte ab, ohne etwas zu schreiben', (t) => {
@@ -72,6 +75,7 @@ test('CLI lehnt ungültige Ziele, Kombinationen und Werte ab, ohne etwas zu schr
     [['-d'], /--dest erwartet/],
     [['--force=nein'], /--force erwartet keinen Wert/],
     [['claude'], /Unbekannte Option "claude"/],
+    [['--unknown-flag'], /Unbekannte Option "--unknown-flag"/],
     [['-h=1'], /Unbekannte Option "-h=1"/],
   ];
   for (const [args, message] of invalidCalls) {
@@ -80,21 +84,17 @@ test('CLI lehnt ungültige Ziele, Kombinationen und Werte ab, ohne etwas zu schr
   assert.deepEqual(readdirSync(project), []);
 });
 
-test('installSkill installiert sauber, schützt vor versehentlichem Überschreiben und unterstützt --force', () => {
-  const tempRoot = mkdtempSync(join(tmpdir(), 'phl-test-'));
-  try {
-    const first = installSkill({ targets: ['claude', 'agents'], cwd: tempRoot });
-    assert.equal(first.length, 2);
-    assert.equal(existsSync(join(tempRoot, '.claude', 'skills', 'project-hardening-loop', 'SKILL.md')), true);
-    assert.equal(existsSync(join(tempRoot, '.agents', 'skills', 'project-hardening-loop', 'references', 'html-report.md')), true);
+test('installSkill installiert sauber, schützt vor versehentlichem Überschreiben und unterstützt --force', (t) => {
+  const { project: cwd } = createSandbox(t);
+  const first = installSkill({ targets: ['claude', 'agents'], cwd });
+  assert.equal(first.length, 2);
+  assert.equal(existsSync(join(cwd, '.claude', 'skills', SKILL_NAME, 'SKILL.md')), true);
+  assert.equal(existsSync(join(cwd, '.agents', 'skills', SKILL_NAME, 'references', 'html-report.md')), true);
 
-    assert.throws(() => installSkill({ targets: ['claude'], cwd: tempRoot }), /existiert bereits/);
+  assert.throws(() => installSkill({ targets: ['claude'], cwd }), /existiert bereits/);
 
-    const updated = installSkill({ targets: ['claude'], cwd: tempRoot, force: true });
-    assert.equal(updated[0].overwritten, true);
-  } finally {
-    rmSync(tempRoot, { recursive: true, force: true });
-  }
+  const updated = installSkill({ targets: ['claude'], cwd, force: true });
+  assert.equal(updated[0].overwritten, true);
 });
 
 test('CLI --help, --version, --list und --dry-run funktionieren ohne Fehler', () => {
@@ -236,6 +236,7 @@ test('Scheitert das Ersetzen, bleibt eine gültige Installation erhalten', async
   // failures: { fs-Methode: { Nummer des Aufrufs ab 0: Fehlercode } }; expected: welche Fassung danach wo liegt.
   const cases = [
     ['Kopie der neuen Fassung', { cpSync: { 1: 'ENOSPC' } }, 'alt', ['agents', 'claude']],
+    ['Beiseitelegen', { renameSync: { 0: 'EPERM' } }, 'alt'],
     ['Einsetzen', { renameSync: { 1: 'EPERM' } }, 'alt'],
     ['Einsetzen und Zurückbenennen', { renameSync: { 1: 'EPERM', 2: 'EPERM' } }, 'alt'],
     ['Einsetzen und Zurückrollen', { renameSync: { 1: 'EPERM', 2: 'EPERM' }, cpSync: { 1: 'ENOSPC' } }, 'alt im Arbeitsordner'],
@@ -291,9 +292,9 @@ test('Scheitert das Ersetzen, bleibt eine gültige Installation erhalten', async
       // Harnesse laden <skills>/*/SKILL.md; dort darf kein Rest auftauchen.
       assert.equal(leftovers.some((entry) => existsSync(join(skillsDir, entry, 'SKILL.md'))), false);
       if (targets.length > 1) {
-        assert.match(message, /\.claude.* nicht möglich\. Bereits geschrieben: .*\.agents.*ENOSPC/);
+        assert.match(message, /\.claude.* nicht möglich\. Bereits geschrieben: .*\.agents.*.*ENOSPC/);
       }
-      if (name === 'Einsetzen') {
+      if (['Beiseitelegen', 'Einsetzen'].includes(name)) {
         assert.match(message, /anderen Programm geöffnet/);
       }
     });
