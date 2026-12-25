@@ -74,7 +74,8 @@ test('CLI lehnt ungültige Ziele, Kombinationen und Werte ab, ohne etwas zu schr
     [['-d', '-f'], /--dest erwartet/],
     [['-d'], /--dest erwartet/],
     [['--force=nein'], /--force erwartet keinen Wert/],
-    [['claude'], /Unbekannte Option "claude"/],
+    [['-t', 'claude', 'codex'], /Unerwartetes Argument "codex".*Komma.*-t claude,codex/],
+    [['--', '-t', 'claude'], /Unerwartetes Argument "--"/],
     [['--unknown-flag'], /Unbekannte Option "--unknown-flag"/],
     [['-h=1'], /Unbekannte Option "-h=1"/],
   ];
@@ -304,10 +305,10 @@ test('Scheitert das Ersetzen, bleibt eine gültige Installation erhalten', async
       // Harnesse laden <skills>/*/SKILL.md; dort darf kein Rest auftauchen.
       assert.equal(leftovers.some((entry) => existsSync(join(skillsDir, entry, 'SKILL.md'))), false);
       if (targets.length > 1) {
-        assert.match(message, /\.claude.* nicht möglich\. Bereits geschrieben: .*\.agents.*.*ENOSPC/);
+        assert.match(message, /\.claude.* nicht möglich\. Bereits geschrieben: .*\.agents.* Prüfe Pfad.*--dest.* Ursache: ENOSPC: simuliert/);
       }
       if (['Beiseitelegen', 'Einsetzen'].includes(name)) {
-        assert.match(message, /anderen Programm geöffnet/);
+        assert.match(message, /anderen Programm geöffnet\? Schließe es .* Ursache: EPERM: simuliert/);
       }
     });
   }
