@@ -3,7 +3,7 @@
   "extends": [
     "config:recommended",
     "helpers:pinGitHubActionDigests",
-    "schedule:monthly"
+    "schedule:weekly"
   ],
   "timezone": "Europe/Berlin",
   "dependencyDashboard": { "enabled": false },
