@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs, { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { syncBuiltinESMExports } from 'node:module';
-import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import os, { tmpdir, userInfo } from 'node:os';
+import { join, relative, resolve } from 'node:path';
 import test from 'node:test';
 import { installSkill, listTargets, parseCliArgs } from '../lib/installer.mjs';
 
@@ -124,6 +124,18 @@ test('Ohne Claude Code als Ziel nennt die Ausgabe den Weg dorthin', (t) => {
     assert.doesNotMatch(run(['--dry-run', ...args]).stdout, /Hinweis/, args.join(' '));
   }
   assert.deepEqual(readdirSync(project), []);
+});
+
+test('Leeres HOME installiert mit --global nicht ins aktuelle Verzeichnis', (t) => {
+  const { mock } = t.mock.method(os, 'homedir', () => '');
+  syncBuiltinESMExports();
+  try {
+    const [{ destination }] = installSkill({ global: true, dryRun: true });
+    assert.equal(relative(userInfo().homedir, destination), join('.agents', 'skills', SKILL_NAME));
+  } finally {
+    mock.restore();
+    syncBuiltinESMExports();
+  }
 });
 
 test('CLI installiert nach --dest und mit --global ins Benutzerverzeichnis', (t) => {
