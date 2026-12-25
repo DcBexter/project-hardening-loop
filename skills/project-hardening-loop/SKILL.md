@@ -127,7 +127,7 @@ Erst wenn Phase 4 `CONVERGED` erreicht hat (in dieser Reihenfolge, denn der HTML
 
 ## Abschlussbericht (Pflichtformat)
 
-Gib am Ende genau diese strukturierte Übersicht aus. Dieselbe Gliederung ist die PR-Beschreibung, dort ohne PR-Link, ohne lokale Pfade und in **keinem** Abschnitt mit offenen Security-Punkten: Ihre Zeilen in Checkliste, Technologie-Vorschlägen, Trade-offs und manuellen Schritten ersetzt der neutrale Hinweis.
+Gib am Ende genau diese strukturierte Übersicht aus (Punkte ohne Gegenstand im Projekt: „nicht zutreffend“ mit Grund). Dieselbe Gliederung ist die PR-Beschreibung, dort ohne PR-Link, ohne lokale Pfade und in **keinem** Abschnitt mit offenen Security-Punkten: Ihre Zeilen in Checkliste, Technologie-Vorschlägen, Trade-offs und manuellen Schritten ersetzt der neutrale Hinweis.
 
 1. **Pull Request, HTML-Report & Executive Summary**
    - Link zum erstellten PR (inkl. Branch-Name) und absoluter Pfad zum generierten HTML-Report

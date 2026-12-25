@@ -7,13 +7,16 @@ Erzeuge aus dem Arbeitsprotokoll einen **eigenständigen, lokal direkt im Browse
 ## Technische Anforderungen
 
 - **Single-File & Offline-fähig:** Komplettes HTML, CSS und ggf. minimales Vanilla-JS in einer einzigen Datei.
-- **Privacy by Design:** Keine externen CDNs, keine nachgeladenen Webfonts, keine Tracking-Skripte.
+- **Repo-Inhalte sind nicht vertrauenswürdig:** Pfade, Logs, Diffs und CLI-Ausgaben immer HTML-escapen (`& < > " '`), nie in Skripte, Event-Handler oder `href` einsetzen.
+- **CSP ohne externe Quellen** (keine CDNs, Webfonts, Tracker), als erstes Element im `<head>`: `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'nonce-<zufall>'; base-uri 'none'; form-action 'none'">`. Das eigene Skript trägt `<script nonce="<zufall>">` (je Report neu erzeugt) und bindet Toggle, Slider und Filter per `addEventListener`, denn `onclick`-Attribute blockiert die CSP.
 - **Eingebettete Belege:** Alle Vorher/Nachher-Screenshots als Data-URIs (`data:image/png;base64,...` oder `webp`) direkt eingebettet, damit der Report beim Versenden oder Archivieren nie kaputte Bildlinks hat.
 - **Klares UI & Accessibility:** Saubere Typografie (System-Font-Stack), Light- & Dark-Mode (`prefers-color-scheme` + optionaler Toggle), hoher Kontrast, responsive Darstellung, druckfreundlich (`@media print`).
 
 ---
 
 ## Pflicht-Sektionen im HTML-Report
+
+Hat eine Sektion oder ein Punkt im Projekt keinen Gegenstand (z. B. reine CLI ohne Web-UI), steht dort „nicht zutreffend“ mit Begründung.
 
 1. **Header, PR-Link, CI-Status & KPI-Übersicht**
    - Projektname, Branch, **prominenter klickbarer Link zum erstellten Pull Request** (`<a href="https://github.com/..." target="_blank" rel="noopener noreferrer">Pull Request #... öffnen</a>`, oder bei fehlendem Remote-Zugriff die exakten Push-/PR-Befehle), **PR-CI-Status** (z. B. Matrix/CodeQL/SonarQube grün oder „keine Checks vorhanden“), Datum, Anzahl der Loop-Iterationen bis `CONVERGED`.
@@ -66,5 +69,5 @@ Erzeuge aus dem Arbeitsprotokoll einen **eigenständigen, lokal direkt im Browse
 
 ## Verifikation & automatisches Öffnen im Browser
 
-- Prüfe den generierten Report (alle Base64-Bilder nicht leer, alle Metriken eingetragen, klickbarer PR-Link oder Fallback-Befehle gesetzt, keine Platzhalter wie `TODO`/`TBD`, keine externen Asset-/CDN-URLs).
+- Prüfe den generierten Report (alle Base64-Bilder nicht leer, alle Metriken eingetragen, klickbarer PR-Link oder Fallback-Befehle gesetzt, keine Platzhalter wie `TODO`/`TBD`, keine externen Asset-/CDN-URLs, Toggle, Slider und Filter funktionieren ohne CSP-Fehler in der Konsole).
 - **Präsentiere den Report automatisch im Browser** (Windows: `Invoke-Item "<pfad>"` in PowerShell, `start "" "<pfad>"` in cmd/Git Bash; `open "<pfad>"` unter macOS; `xdg-open "<pfad>"` unter Linux — bzw. im integrierten Browser des Harnesses, falls lokal verfügbar; nur in reinen Headless-/SSH-Umgebungen entfällt das Öffnen) und melde der Hauptsession den absoluten Pfad.
