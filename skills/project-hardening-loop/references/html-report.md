@@ -16,7 +16,7 @@ Erzeuge aus dem Arbeitsprotokoll einen **eigenständigen, lokal direkt im Browse
 ## Pflicht-Sektionen im HTML-Report
 
 1. **Header, PR-Link, CI-Status & KPI-Übersicht**
-   - Projektname, Branch, **prominenter klickbarer Link zum erstellten Pull Request** (`<a href="https://github.com/..." target="_blank" rel="noopener noreferrer">Pull Request #... öffnen</a>`, oder bei fehlendem Remote-Zugriff die exakten Push-/PR-Befehle), **PR-CI-Status** (z. B. Matrix/CodeQL/SonarQube grün), Datum, Anzahl der Loop-Iterationen bis `CONVERGED`.
+   - Projektname, Branch, **prominenter klickbarer Link zum erstellten Pull Request** (`<a href="https://github.com/..." target="_blank" rel="noopener noreferrer">Pull Request #... öffnen</a>`, oder bei fehlendem Remote-Zugriff die exakten Push-/PR-Befehle), **PR-CI-Status** (z. B. Matrix/CodeQL/SonarQube grün oder „keine Checks vorhanden“), Datum, Anzahl der Loop-Iterationen bis `CONVERGED`.
    - Status-Kacheln (KPI Cards) mit klaren Deltas:
      - Performance-Gewinn (z. B. Startup `-48 %`, p95 `-62 %`, Bundle `-35 %`)
      - SonarQube / Linter: `Vorher X → Nachher 0 Warnings`
