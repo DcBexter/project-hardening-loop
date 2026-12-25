@@ -45,7 +45,7 @@ Fehlt der Beleg oder lässt er sich nicht nachvollziehen, lautet das Urteil höc
 - **Performance:** Vorher X ms → Nachher Y ms mit Kommando
 - **UI/UX:** Vorher → Nachher als Screenshot, CLI-Log oder A11y-Check
 - **Code/Sonar:** 0 Warnings mit Kommando
-- **Security:** Gitleaks 0 Findings (History und Arbeitsbaum), SHA-Pinning
+- **Security:** Gitleaks 0 Findings (History, Commit-Texte, Arbeitsbaum), SHA-Pinning
 - **Privacy:** Keine PII in Logs, keine ungefragten externen Calls
 - **Release:** Auto-Versioning aktiv
 - **Technologie (nur Vorschlag):** z. B. EOL-Datum mit Link zur Primärquelle
