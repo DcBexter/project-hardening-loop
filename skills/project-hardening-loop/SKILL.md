@@ -29,7 +29,7 @@ Führe einen geschlossenen, **belegbasierten** Optimierungs-Loop über das gesam
 ## Grundregeln für jeden Durchlauf
 
 - **Dünner Koordinator (Schwarm-Pflicht):** Sobald dein Harness Subagents, Schwarm-Worker oder Agent-Teams unterstützt, orchestriert die **Hauptsession** nur und implementiert nicht selbst:
-  - *Delegiert werden:* Baseline-Scouts (Phase 1), **alle** Implementierungen (Phase 2), unabhängige Reviews (Phase 3), der Advisor (Phase 4) und der HTML-Report (Phase 5), jeweils in Workern mit eigenem frischem Kontext.
+  - *Delegiert werden:* Baseline-Scouts (Phase 1), **alle** Implementierungen (Phase 2), unabhängige Reviews (Phase 3), der Advisor (Phase 4) und der HTML-Report (Phase 5), je in einem Worker mit frischem Kontext.
   - *In der Hauptsession bleiben:* Aufgabenverteilung, Entgegennahme der Kurzberichte, finale Integration/Verifikation, Konvergenz-Entscheidung und PR-Eröffnung. **Sie liest weder Screenshots/Bilder noch `references/*.md` noch große Quellcode-Blöcke**, sondern übergibt jedem Worker und Reviewer den **absoluten Pfad** zu *seiner* einen Referenzdatei, die dieser selbst liest.
   - *Parallelisierung:* Read-Only-Phasen (1 & 3) immer parallel ausfächern; nur Benchmarks laufen allein, vor oder nach den übrigen Workern (Ausnahme: Reviewer A, nach seinem Protokoll). In Phase 2 Worker mit disjunkter Datei-Ownership (oder in isolierten Worktrees) parallel starten; nur Pakete, die dieselben Dateien oder geteilte Seams berühren, nacheinander. Commits aus Worktrees übernimmt die Hauptsession per `git cherry-pick`.
   - *Serieller Fallback:* Nur wenn der Harness gar keine Subagents/Worker unterstützt, arbeitet die Hauptsession die Rollen seriell ab und liest deren Referenzdateien selbst.
@@ -43,12 +43,12 @@ Führe einen geschlossenen, **belegbasierten** Optimierungs-Loop über das gesam
   - *Pflicht:* **Geteilte Dienste** (z. B. Docker), an denen fremde Sessions hängen, nie neu starten oder beenden, sondern die Störung für den User melden.
   - *Pflicht:* **Weitergabe:** Startest du selbst Subagents, gib ihnen alle *Pflicht*-Regeln mit.
   - **Delete-First:** Vor jedem Umbau zuerst Totcode, ungenutzte Dependencies/Exports/Assets, redundante Wrapper, spekulative Abstraktionen und Alibi-Tests entfernen, **ohne** Features, Edge Cases oder gewolltes Nutzerverhalten zu verlieren.
-  - **Evidence-Gate:** Jede behauptete Optimierung braucht einen prüfbaren Beleg (Benchmark-Output, Profiler-Snapshot, Screenshot/DOM-Dump/CLI-Transkript, Scanner-Log, Test-Output, Diff-Verweis). Unbelegte Aussagen gelten als nicht erledigt.
+  - **Evidence-Gate:** Jede behauptete Optimierung braucht einen prüfbaren Beleg (z. B. Benchmark-, Profiler-, Scanner- oder Test-Output, Screenshot, CLI-Transkript, Diff-Verweis). Unbelegte Aussagen gelten als nicht erledigt.
   - **No-Regression:** Nach jedem größeren Umbau laufen Build, Tests, Linter und relevante Benchmarks.
   - **Ungelöst melden statt endlos versuchen:** Scheitert ein Punkt in dieser Iteration trotz mindestens eines ernsthaften, neuen Ansatzes, melde ihn als ungelöst, mit Versuch und Beleg.
   - **Single Source of Truth:** Konfiguration, Versionierung, Typen, Konstanten und Pipeline-Schritte haben genau eine maßgebliche Quelle.
-  - **Atomare Commits während des Loops:** Jeder abgeschlossene, getestete Themenblock wird sofort ein eigener Conventional Commit (z. B. `refactor: ...`, `perf: ...`, `fix(security): ...`), für sich verständlich und im PR einzeln reviewbar. Im gemeinsamen Checkout committest du nur eigene Pfade (`git commit -m "..." -- <pfade>`, neue Dateien vorher einzeln `git add`), ohne `git add -A`, `stash`, `--amend`, `reset` oder Branchwechsel.
-  - **Kompakte Übergabe:** Zurück kommt nur ein strukturierter Kurzbericht (Dateipfad, Zeilen, Befund, Metrik, Commit-Hash, Belegpfad, verworfene Ansätze mit Grund), keine Bilder, Roh-Diffs oder vollen Checklisten. Umfangreiche Outputs in eine Datei umleiten (`> out.log 2>&1`) und nur Exit-Code + relevante Zeilen (letzte ~20 / Fehlerzeilen) ausgeben.
+  - **Atomare Commits während des Loops:** Jeder abgeschlossene, getestete Themenblock wird sofort ein eigener Conventional Commit (z. B. `fix(security): ...`), im PR einzeln reviewbar. Im gemeinsamen Checkout committest du nur eigene Pfade (`git commit -m "..." -- <pfade>`, neue Dateien vorher einzeln `git add`), ohne `git add -A`, `stash`, `--amend`, `reset` oder Branchwechsel.
+  - **Kompakte Übergabe:** Zurück kommt nur ein strukturierter Kurzbericht (Dateipfad, Zeilen, Befund, Metrik, Commit-Hash, Belegpfad, verworfene Ansätze mit Grund), keine Bilder, Roh-Diffs oder vollen Checklisten. Umfangreiche Outputs in eine Datei umleiten (`> out.log 2>&1`) und nur Exit-Code und relevante Zeilen (max. ~20) ausgeben.
   - **Gezielt lesen:** Erst per Pattern-/Symbolsuche eingrenzen, nur nötige Zeilenbereiche lesen, unabhängige Tool-Calls parallel batchen.
 
 ## Ablauf des Loops
@@ -56,15 +56,15 @@ Führe einen geschlossenen, **belegbasierten** Optimierungs-Loop über das gesam
 ### Phase 1: Branch aktualisieren, Baseline & Bestandsaufnahme
 
 1. **Auf neuesten Remote-Stand aktualisieren:** Prüfe `git status` (bei uncommitteten Änderungen zuerst mit dem User klären, nichts überschreiben). Führe `git fetch --all --prune` aus und lege den dedizierten Hardening-Branch direkt auf dem Remote-Stand an: `git switch --no-track -c perf/project-hardening origin/<default-branch>` (ohne Remote vom lokalen Default-Branch aus). Einen bereits vorhandenen Arbeitsbranch bringst du stattdessen mit `origin/<default-branch>` auf den neuesten Stand.
-2. Erfasse Projektstruktur, Tech-Stack, Zielplattformen, Build-/Test-Kommandos, GitHub-Workflows (`.github/workflows/*`), Repo-Konfigurationen und bestehende Qualitäts-Tools.
+2. Erfasse Projektstruktur, Tech-Stack, Zielplattformen, Build-/Test-Kommandos, GitHub-Workflows, Repo-Konfigurationen und Qualitäts-Tools.
 3. Erstelle eine messbare **Baseline** (vor der ersten Code-Änderung) mit vier parallelen Read-Only-Scouts im Exploration-Tier; jeder erhält die *Pflicht*-Regeln und liefert nur eine kompakte Befund-Tabelle zurück:
    - *Performance-Scout:* Startup, kritische Pfade, RAM/CPU, Build-/Bundle-Größe
    - *UI/UX-Scout:* Screenshots, Viewports, States, Accessibility-/Kontrast-Check, CLI-Hilfe/Fehlerausgaben
    - *Architektur- & Code-Scout:* Vollständige Modulkarte (inkl. Legacy), Shallow-Module/Seams, Naming, SonarQube-/Linter-Stand, **Technologie-Inventar** (Libraries, Frameworks, Runtime, Build-Tools, Datenbank, Cache, Queue)
    - *Security-, Privacy- & CI-Scout:* Secrets (inkl. History, nach Abschnitt 1 in `references/security-privacy-and-github.md`), Dependencies, Datenschutz, Release-/Versionierungs- und GitHub-Workflow-Stand, **Umsystem-Inventar** (Auth, Hosting, CI, Monitoring, Dritt-APIs)
-4. Führe alle Scout-Ergebnisse in einem Arbeitsprotokoll `hardening-ledger.md` zusammen (im temporären Arbeits-/Artifact-Verzeichnis, **nicht** ins Repo committen), das jede Iteration, jeden Befund, jeden Fix und jeden Beleg festhält.
+4. Führe alle Scout-Ergebnisse in einem Arbeitsprotokoll `hardening-ledger.md` zusammen (im Temp-/Artifact-Verzeichnis, **nicht** ins Repo), das jede Iteration mit Befunden, Fixes und Belegen festhält.
 
-**Completion Criterion Phase 1:** Dedizierter Branch ist aktiv; jede Dimension der vier Scouts hat im Arbeitsprotokoll gemessene Ausgangsdaten oder eine explizite Begründung, warum sie im Projekt nicht existiert (z. B. reine CLI ohne Web-UI) oder nicht messbar ist (z. B. defekter Build).
+**Completion Criterion Phase 1:** Dedizierter Branch ist aktiv; jede Dimension der vier Scouts hat im Arbeitsprotokoll gemessene Ausgangsdaten oder eine Begründung, warum sie im Projekt nicht existiert (z. B. reine CLI ohne Web-UI) oder nicht messbar ist (z. B. defekter Build).
 
 ### Phase 2: Tiefen-Audit & Optimierung
 
@@ -82,7 +82,7 @@ Zerlege die offenen Befunde aus `hardening-ledger.md` nach Priorität in Arbeits
 1. Erstelle im Arbeitsprotokoll eine **Verifikations-Checkliste** mit allen behaupteten Fixes, ungelösten und externen Punkten und hingenommenen Lücken: `ID (Präfix aus Schritt 2) | Bereich | Maßnahme / Behauptung | Geänderte Dateien | Beleg (Kommando / Vorher→Nachher-Metrik / Artefakt) | Reviewer-Urteil | Reviewer-Notiz`.
 2. Starte gleichzeitig drei frische Reviewer ohne deine Fix-Historie: **A** Performance (`P`) & UI/UX (`U`), **B** Architektur, Code & SonarQube (`Q`), Technologie-Vorschläge (`T`), **C** Security (`S`), Privacy (`D`), Release/CI (`R`). Jeder urteilt nur über Einträge mit seinen Präfixen und erhält die *Pflicht*-Regeln, seine Rolle samt Präfixen, die Checkliste, die Belegpfade und [reviewer-protocol.md](references/reviewer-protocol.md) als Auftrag.
 
-**Completion Criterion Phase 3:** Jeder Eintrag der Checkliste hat ein explizites Reviewer-Urteil (`VERIFIED`, `PARTIAL`, `REJECTED` oder `EXTERNAL_ACTION_REQUIRED`) oder ist `DROPPED`, und jeder Reviewer hat neu entdeckte Findings und seine `STATUS`-Zeile geliefert.
+**Completion Criterion Phase 3:** Jeder Eintrag der Checkliste hat ein Reviewer-Urteil oder ist `DROPPED`, und jeder Reviewer hat neu entdeckte Findings und seine `STATUS`-Zeile geliefert.
 
 ### Phase 4: Konvergenz-Gate (Loop-Entscheidung)
 
@@ -102,15 +102,15 @@ Geh nach jeder Iteration (Phase 2–4) genau einen Weg:
 
 ### Phase 5: Pull Request & HTML-Abschlussbericht erstellen
 
-Erst wenn Phase 4 `CONVERGED` erreicht hat (in dieser Reihenfolge, denn der HTML-Report braucht den PR-Link):
+Erst nach `CONVERGED`, in dieser Reihenfolge (der HTML-Report braucht den PR-Link):
 
-1. **Sauberer Arbeitsbaum:** Keine temporären Dateien, Logs oder lokalen Artefakte (wie `hardening-ledger.md` oder `hardening-report*.html`) im Git-Diff.
-2. **Commit-Hygiene, Doku-Abgleich & Changelog:** Prüfe `git log origin/<default-branch>..HEAD --stat` gegen die Regel für atomare Commits, die Commit-Texte auf offene Security-Punkte, und teile uncommittete oder gemischte Arbeitsstände nach Themen in getrennte Commits auf. Lass `README.md`, `CONTRIBUTING.md`, `--help`-Texte und Doku gegen alle entfernten oder umbenannten Features, Flags und Domänenbegriffe abgleichen. Dazu gehört der `Unreleased`-Abschnitt einer `CHANGELOG.md`, sofern sie nicht die Release-Pipeline generiert.
+1. **Sauberer Arbeitsbaum:** Keine temporären Dateien, Logs oder Berichte (`hardening-ledger.md`, `hardening-report*.html`) im Git-Diff.
+2. **Commit-Hygiene, Doku-Abgleich & Changelog:** Prüfe `git log origin/<default-branch>..HEAD --stat` gegen die Regel für atomare Commits, die Commit-Texte auf offene Security-Punkte, und teile uncommittete oder gemischte Arbeitsstände nach Themen auf. Lass `README.md`, `CONTRIBUTING.md`, `--help`-Texte und Doku gegen alle entfernten oder umbenannten Features, Flags und Domänenbegriffe abgleichen. Dazu gehört der `Unreleased`-Abschnitt einer `CHANGELOG.md`, sofern sie nicht die Release-Pipeline generiert.
 3. **Push & PR-Erstellung:** Lass vor **jedem** Push einen Worker den Push-Scan aus `references/security-privacy-and-github.md` ausführen. Bei einem Fund nicht pushen, sondern den User fragen: Weiter erst, wenn er die Rotation bestätigt oder das Secret mit seiner Freigabe aus den ungepushten Commits entfernt ist (danach Gates und Push-Scan erneut), sonst Schritt 5. Pushe dann den Branch und erstelle einen Pull Request gegen den Default-Branch (z. B. via `gh pr create` oder GitHub-Tool; existiert er schon, aktualisiere ihn). Der PR-Body folgt dem Abschlussbericht (unten), ergänzt um eine kurze **Commit-Übersicht**. Notiere die **PR-URL**.
-4. **PR-CI-Checks abwarten & grün bestätigen** (z. B. `gh pr checks --watch`). Checks erscheinen verzögert: Prüfe nach jedem Push etwa eine Minute später erneut. Nur wenn dann wieder „no checks reported“ kommt, kein Workflow auf diesen PR oder Branch-Push reagiert (Trigger, Pfadfilter) und frühere PRs keine App-Checks (z. B. SonarQube Cloud) zeigen, vermerke das; dann gelten die lokal bestätigten Gates. Schlägt ein Check nur in der CI fehl, lass die Ursache als eigenen Commit beheben, bestätige die harten Gates erneut, pushe nach und bestätige grüne PR-Checks. Gelingt das nicht, geh mit dem Fehler als offenem Punkt zurück zu Phase 4 (zählt als weitere Iteration). Rot bleiben darf nur ein Check, dessen einzige Ursache ein `EXTERNAL_ACTION_REQUIRED`-Punkt ist.
-5. **Fallback ohne Push:** Falls Push oder PR-Erstellung blockiert sind (fehlende Auth/Rechte/kein Remote, Fund im Push-Scan), lass alle Commits auf dem lokalen Branch, gib PR-Titel, PR-Body und die exakten Befehle (`git push -u origin <branch>` und `gh pr create ...`) aus und nenne die PR-Erstellung unter **Offene manuelle Schritte** (bei einem Fund erst nach Rotation oder Bereinigung).
+4. **PR-CI-Checks abwarten & grün bestätigen** (z. B. `gh pr checks --watch`). Checks erscheinen verzögert: Prüfe nach jedem Push etwa eine Minute später erneut. Nur wenn dann wieder „no checks reported“ kommt, kein Workflow auf diesen PR oder Branch-Push reagiert (Trigger, Pfadfilter) und frühere PRs keine App-Checks (z. B. SonarQube Cloud) zeigen, vermerke das; dann gelten die lokal bestätigten Gates. Schlägt ein Check nur in der CI fehl, lass die Ursache als eigenen Commit beheben, bestätige die harten Gates erneut, pushe nach und prüfe wieder. Gelingt das nicht, geh mit dem Fehler als offenem Punkt zurück zu Phase 4 (zählt als weitere Iteration). Rot bleiben darf nur ein Check, dessen einzige Ursache ein `EXTERNAL_ACTION_REQUIRED`-Punkt ist.
+5. **Fallback ohne Push:** Falls Push oder PR-Erstellung blockiert sind (fehlende Auth/Rechte/kein Remote, Fund im Push-Scan), lass die Commits lokal, gib PR-Titel, PR-Body und die exakten Befehle (`git push -u origin <branch>` und `gh pr create ...`) aus und nenne die PR-Erstellung unter **Offene manuelle Schritte** (bei einem Fund erst nach Rotation oder Bereinigung).
 6. **HTML-Abschlussbericht:** Lass einen Worker nach [html-report.md](references/html-report.md) den Report erzeugen, prüfen und im Browser des Users öffnen. Übergib ihm die *Pflicht*-Regeln, Arbeitsprotokoll, Belegpfade, PR-Link (oder die Befehle aus Schritt 5), CI-Status und den Inhalt des Abschlussberichts.
-7. **Ressourcen-Cleanup (zuletzt):** Entferne eigene Worktrees, große temporäre Build-/Benchmark-Dateien (z. B. `target/`-Kopien) und eigens gestartete Container (z. B. SonarQube).
+7. **Ressourcen-Cleanup (zuletzt):** Entferne eigene Worktrees, große temporäre Build-/Benchmark-Dateien und eigens gestartete Container (z. B. SonarQube).
 
 **Completion Criterion Phase 5:** Pull Request existiert mit URL, grünen CI-Checks (Ausnahmen nur nach Schritt 4) und vollständigem Bericht (oder Fallback nach Schritt 5); Doku ist synchron; der HTML-Report ist geprüft und geöffnet (oder sein Pfad ausgegeben); eigene Container laufen nicht mehr.
 

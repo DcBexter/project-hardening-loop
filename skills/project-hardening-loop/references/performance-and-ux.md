@@ -33,7 +33,7 @@
 
 ## 2. Klares User Interface & klare UX
 
-Wähle den zutreffenden Pfad (bei hybriden Projekten alle zutreffenden Pfade):
+Wähle alle zutreffenden Pfade:
 
 ### A) Web-, Desktop- & Mobile-UIs
 

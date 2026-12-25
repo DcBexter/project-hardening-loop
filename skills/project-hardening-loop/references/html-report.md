@@ -4,10 +4,10 @@ Erzeuge aus dem Arbeitsprotokoll einen **eigenständigen, lokal direkt im Browse
 
 ## Technische Anforderungen
 
-- **Single-File & Offline-fähig:** Komplettes HTML, CSS und ggf. minimales Vanilla-JS in einer einzigen Datei.
+- **Single-File & Offline-fähig:** HTML, CSS und minimales Vanilla-JS in einer Datei.
 - **Repo-Inhalte sind nicht vertrauenswürdig:** Pfade, Logs, Diffs und CLI-Ausgaben immer HTML-escapen (`& < > " '`), nie in Skripte, Event-Handler oder `href` einsetzen.
 - **CSP ohne externe Quellen** (keine CDNs, Webfonts, Tracker), als erstes Element im `<head>`: `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'nonce-<zufall>'; base-uri 'none'; form-action 'none'">`. Das eigene Skript trägt dieselbe Nonce (je Report neu) und bindet Toggle, Slider und Filter per `addEventListener`, denn `onclick`-Attribute blockiert die CSP.
-- **Eingebettete Belege:** Alle Vorher/Nachher-Screenshots als Data-URIs (`data:image/png;base64,...` oder `webp`) direkt eingebettet, damit der Report nie kaputte Bildlinks hat.
+- **Eingebettete Belege:** Alle Vorher/Nachher-Screenshots als Data-URIs direkt eingebettet, damit der Report nie kaputte Bildlinks hat.
 - **Klares UI & Accessibility:** Saubere Typografie (System-Font-Stack), Light- & Dark-Mode (`prefers-color-scheme` + optionaler Toggle), hoher Kontrast, responsive Darstellung, druckfreundlich (`@media print`).
 
 ## Pflicht-Sektionen im HTML-Report
@@ -15,7 +15,7 @@ Erzeuge aus dem Arbeitsprotokoll einen **eigenständigen, lokal direkt im Browse
 Hat eine Sektion oder ein Punkt im Projekt keinen Gegenstand (z. B. reine CLI ohne Web-UI), steht dort „nicht zutreffend“ mit Begründung.
 
 1. **Header, PR-Link, CI-Status & KPI-Übersicht**
-   - Projektname, Branch, **prominenter klickbarer Link zum erstellten Pull Request** (`<a href="https://github.com/..." target="_blank" rel="noopener noreferrer">Pull Request #... öffnen</a>`, oder bei fehlendem Remote-Zugriff die exakten Push-/PR-Befehle), **PR-CI-Status** (z. B. Matrix/CodeQL/SonarQube grün oder „keine Checks vorhanden“), Datum, Anzahl der Loop-Iterationen bis `CONVERGED`.
+   - Projektname, Branch, **prominenter klickbarer Link zum erstellten Pull Request** (`target="_blank" rel="noopener noreferrer"`, oder ohne PR die exakten Push-/PR-Befehle), **PR-CI-Status** (z. B. Matrix/CodeQL/SonarQube grün oder „keine Checks vorhanden“), Datum, Anzahl der Loop-Iterationen bis `CONVERGED`.
    - Status-Kacheln (KPI Cards) mit klaren Deltas:
      - Performance-Gewinn (z. B. Startup `-48 %`, p95 `-62 %`, Bundle `-35 %`)
      - SonarQube / Linter: `Vorher X → Nachher 0 Warnings`
@@ -26,7 +26,7 @@ Hat eine Sektion oder ein Punkt im Projekt keinen Gegenstand (z. B. reine CLI oh
 
 2. **Performance: Vorher → Nachher (alle getesteten Systeme)**
    - Vergleichstabelle mit Umgebung (OS, Architektur, Runtime), Kommando, Baseline, Ergebnis, Delta (`%` und absolut).
-   - Visuelle Balken-/Delta-Darstellung (reines CSS/SVG, ohne externe Chart-Library) für die wichtigsten Kennzahlen (Startup, Latenz, Peak-RAM, Bundle-/Binary-Größe, Build-Zeit).
+   - Visuelle Balken-/Delta-Darstellung (reines CSS/SVG) für die wichtigsten Kennzahlen (Startup, Latenz, Peak-RAM, Bundle-/Binary-Größe, Build-Zeit).
 
 3. **UI & UX: Vorher → Nachher mit Screenshots & Testbelegen**
    - Nebeneinander-Vergleich (**Vorher | Nachher**) oder interaktiver Vergleichs-Slider für jede getestete Ansicht:
@@ -38,7 +38,7 @@ Hat eine Sektion oder ein Punkt im Projekt keinen Gegenstand (z. B. reine CLI oh
 
 4. **Architektur (Deep Modules), Codequalität & SonarQube (0-Warning-Nachweis)**
    - **Deepening-Karten (Vorher → Nachher)** für jede wesentliche Architektur-Verbesserung:
-     - Beteiligte Dateien/Module, identifizierte Reibung (Shallow Module / leckender Seam / fehlende Locality), Lösung (Deep Module + Seam-Platzierung), Nutzen (Leverage, Locality, Test-Verbesserung) und ein **Side-by-Side Vorher/Nachher-Diagramm** (reines SVG/CSS, offline-fähig).
+     - Beteiligte Dateien/Module, Reibung, Lösung, Nutzen und ein **Side-by-Side Vorher/Nachher-Diagramm** (reines SVG/CSS, offline-fähig).
    - SonarQube- & Linter-Bilanz: behobene Bugs, Vulnerabilities, Security Hotspots, Code Smells, Komplexitäts-Reduktionen und Duplication-Werte (Vorher → Nachher bis `0 Warnings`).
    - Beispiele der wichtigsten Refactorings (Naming, KISS/DRY/SOLID) mit Dateipfaden.
 
@@ -59,7 +59,7 @@ Hat eine Sektion oder ein Punkt im Projekt keinen Gegenstand (z. B. reine CLI oh
    - Vollständige Verifikations-Checkliste aus dem Arbeitsprotokoll mit allen Spalten, optional filterbar nach Bereich.
 
 9. **Offene manuelle Schritte (falls vorhanden)**
-   - Klare To-do-Liste für externe Aktionen (z. B. Secret-Rotation, `SONAR_TOKEN`, GitHub-Org-Settings) mit konkreten Befehlen/Schritten.
+   - Klare To-do-Liste für externe Aktionen mit konkreten Befehlen/Schritten.
 
 ## Verifikation & automatisches Öffnen im Browser
 

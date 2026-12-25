@@ -2,7 +2,7 @@
 
 ## 0. Delete-First: erst streichen, dann vereinfachen (bei 100 % Funktionalitätserhalt)
 
-Vor jedem Refactoring oder Ausbau. Jede bestehende Funktionalität, jeder echte Edge Case und jedes gewollte Nutzerverhalten bleiben vollständig erhalten:
+Vor jedem Refactoring oder Ausbau; echte Edge Cases und gewolltes Nutzerverhalten bleiben erhalten:
 
 - **Alles Überflüssige entfernen:** Totcode, unerreichbare Branches, ungenutzte Exports/Dateien/Assets, überflüssige Dependencies, auskommentierter Code, spekulative Parameter, tote Feature-Flags/Config-Switches und verwaiste Config-Optionen.
 - **Unnötige Indirektionen abbauen:** Flache Pass-Through-Wrapper, Einmal-Helper, spekulative Interfaces/Factories mit nur einem echten Anwendungsfall und redundantes Boilerplate inlinen oder löschen.
@@ -18,7 +18,7 @@ Prüfe jede Datei systematisch auf Verständlichkeit ohne Kontext-Raten:
   - Booleans lesen sich als Prädikat (`isValid`, `hasPermission`, `shouldRetry`).
   - Funktionen starten mit einem präzisen Verb, das den Effekt klar benennt (`parseInvoiceDate`, `fetchActiveUsers`, `calculateNetTotal`), statt generischer Namen wie `handleData`, `process`, `doStuff`, `tmp`, `x`.
   - Veraltete Namen nach Refactorings konsequent umbenennen, damit Name und Implementierung nie auseinanderlaufen.
-- **Konsistente Formatierung:** Automatischen Formatter (Prettier, Biome, Ruff, `gofmt`, `rustfmt`, `dart format`, `clang-format` etc.) konfigurieren und über das gesamte Projekt anwenden; Format-Check in CI erzwingen.
+- **Konsistente Formatierung:** Automatischen Formatter (z. B. Prettier, Ruff, `gofmt`, `rustfmt`) konfigurieren und über das gesamte Projekt anwenden; Format-Check in CI erzwingen.
 - **Flacher, klarer Kontrollfluss:** Early Returns / Guard Clauses statt tiefer Verschachtelung; kurze, fokussierte Funktionen mit einer klaren Verantwortung; magische Zahlen/Strings in benannte Konstanten überführen.
 - **Kommentare mit Mehrwert:** Code erklärt das *Was*; Kommentare erklären nur das *Warum* (Invarianten, Trade-offs, externe Workarounds). Veraltete Kommentare entfernen.
 
@@ -51,7 +51,7 @@ Klassifiziere Abhängigkeiten vor dem Deepening:
 **Seam-Disziplin:** *Ein Adapter = hypothetischer Seam (unnötige Indirektion); zwei Adapter (z. B. Produktion + Test) = echter Seam.* Interne Seams bleiben privat in der Implementierung.
 
 ### Testbarkeit & Test-Strategie (Wert statt Coverage-Theater)
-- **Abhängigkeiten injizieren** statt im Modul hart zu instanziieren; **Ergebnisse zurückgeben** statt stille Seiteneffekte zu mutieren; **kleine Interface-Fläche** halten.
+- **Abhängigkeiten injizieren** (auch Zeit, Zufall, Netzwerk: Tests bleiben deterministisch und schnell) statt im Modul hart zu instanziieren; **Ergebnisse zurückgeben** statt stille Seiteneffekte zu mutieren; **kleine Interface-Fläche** halten.
 - **Das Interface ist die Test-Oberfläche:** Tests prüfen beobachtbares Verhalten, kritische Invarianten, Edge Cases und Regressionsrisiken am Interface (nicht internen Zustand), sodass sie interne Refactorings überleben.
 - **Kein Coverage-Theater:** Schreibe und behalte **nur sinnvolle Tests** mit echtem Schutzwert. Entferne Alibi-Tests, die nur einen Coverage-Report glücklich machen (triviale Getter/Setter-Tests, Tautologien, übermockte Tests, die lediglich die Implementierung Zeile für Zeile nachspielen).
 - **Ersetzen statt schichten:** Alte Unit-Tests für aufgelöste Shallow-Module löschen, sobald Verhaltens-Tests am neuen Deep-Module-Interface die Abdeckung übernehmen.
@@ -64,7 +64,6 @@ Wende diese Prinzipien pragmatisch an (Lesbarkeit und Einfachheit gehen vor kün
 - **DRY (Don't Repeat Yourself):** Echte Wissens- und Logik-Duplikate zusammenführen (Single Source of Truth), ohne zufällig ähnliche Dinge vorzeitig zu koppeln.
 - **SOLID** (SRP, OCP, LSP, ISP; DIP nur, wo Testbarkeit/Austauschbarkeit zählt).
 - **Fail Fast & saubere Fehlerbehandlung:** Eingaben an Systemgrenzen validieren; Fehler explizit, typisiert und kontextreich behandeln (keine stillen leeren `catch`-Blöcke).
-- **Testbarkeit & Determinismus:** Seiteneffekte isolieren, Zeit/Zufall/Netzwerk injizierbar halten, Tests deterministisch und schnell gestalten.
 
 ## 4. SonarQube mit strengen Einstellungen (Zero-Warning-Gate)
 

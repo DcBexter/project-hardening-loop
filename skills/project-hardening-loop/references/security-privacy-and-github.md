@@ -16,7 +16,7 @@
 2. Prüfe `.gitignore`, `.dockerignore` und Paket-Publish-Ignore-Listen, damit lokale Secrets, Keys und Builds nie eingecheckt oder veröffentlicht werden.
 3. **Bei gefundenen Secrets:**
    - Secret sofort aus dem Code entfernen (ohne den Klartextwert zu loggen oder zu wiederholen) und durch sichere Umgebungsvariablen / Secret-Store ersetzen.
-   - Im Kurzbericht prominent markieren, dass das geleakte Secret **sofort beim Provider rotiert** und ggf. aus der Git-History bereinigt werden muss (keine History-Rewrites ohne explizite Freigabe des Users). Schlage Rotation und History-Bereinigung als `EXTERNAL_ACTION_REQUIRED` vor, das Entfernen aus dem Code nicht.
+   - Im Kurzbericht prominent melden: Secret **sofort beim Provider rotieren**, ggf. Git-History bereinigen (Rewrites nur mit Freigabe des Users). Beides als `EXTERNAL_ACTION_REQUIRED` vorschlagen, das Entfernen aus dem Code nicht.
 
 ### Anwendungs- & Dependency-Sicherheit
 
@@ -30,7 +30,7 @@
 
 ## 2. Datenschutz (Privacy by Design)
 
-Prüfe das gesamte Projekt systematisch auf Datenschutz und Datensparsamkeit:
+Prüfe das gesamte Projekt auf Datenschutz und Datensparsamkeit:
 
 1. **Datenminimierung:** Nur Daten erheben, speichern oder übertragen, die für die Kernfunktion zwingend nötig sind.
 2. **Telemetrie & Tracking:** Keine versteckte Telemetrie, keine ungefragten Drittanbieter-Tracker, keine extern nachgeladenen Fonts/Skripte/Assets ohne zwingenden Grund (lokal bundeln statt CDN-Leaks von IP-Adressen). Falls optionale Telemetrie existiert: strikt Opt-in, anonymisiert und klar dokumentiert.
@@ -38,7 +38,7 @@ Prüfe das gesamte Projekt systematisch auf Datenschutz und Datensparsamkeit:
 4. **Speicherung & Löschung:**
    - Sensible Daten lokal geschützt ablegen (OS Keychain/Credential Store oder verschlüsselt, restriktive Dateiberechtigungen).
    - Klare Aufbewahrungsfristen, Export- und Löschmöglichkeiten für Nutzerdaten vorsehen.
-5. **Transparenz:** Dokumentiere in README / Datenschutzdokumentation klar, welche Daten (falls überhaupt) gespeichert werden und welche externen Netzwerkverbindungen das Tool aufbaut (idealerweise: „Offline-first / keine ausgehenden Verbindungen“ nachweisbar belegen).
+5. **Transparenz:** Dokumentiere in README / Datenschutzdokumentation klar, welche Daten gespeichert werden und welche externen Netzwerkverbindungen das Tool aufbaut (idealerweise belegt: keine ausgehenden Verbindungen).
 
 ## 3. Automatische Versionierung über die Release-Pipeline
 
