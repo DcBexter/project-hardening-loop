@@ -72,6 +72,7 @@ test('CLI lehnt ungültige Ziele, Kombinationen und Werte ab, ohne etwas zu schr
     [['-d'], /--dest erwartet/],
     [['--force=nein'], /--force erwartet keinen Wert/],
     [['claude'], /Unbekannte Option "claude"/],
+    [['-h=1'], /Unbekannte Option "-h=1"/],
   ];
   for (const [args, message] of invalidCalls) {
     assertRefused(run(args), message);
