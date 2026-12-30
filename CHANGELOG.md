@@ -3,6 +3,11 @@
 Alle nennenswerten Änderungen an `project-hardening-loop` werden hier dokumentiert.
 Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die Versionierung folgt [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Geändert
+- **CI-Matrix:** Der Skill empfiehlt keine macOS-Runner mehr, nur noch Linux und Windows. Die Runner sind auf GitHub zu unzuverlässig.
+
 ## [1.1.0] - 2026-12-25
 
 ### Geändert

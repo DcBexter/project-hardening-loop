@@ -19,7 +19,7 @@
    - Assets komprimieren (moderne Bildformate, Fonts subsetten, Gzip/Brotli), HTTP-Caching & Request-Deduplizierung nutzen.
 5. **Cross-Platform-Verhalten**
    - Plattformunterschiede bei Dateisystem (Pfadtrenner, Case-Sensitivity, Rechte, Symlinks), Line-Endings, Prozess-Spawning, GPU/Software-Rendering, High-DPI und unterschiedlichen CPU-Architekturen (x64/arm64) prüfen.
-   - Wo native Plattformen nicht lokal verfügbar sind, über CI-Matrix (`ubuntu-latest`, `windows-latest`, `macos-latest`) oder Container/Emulation absichern und das Ergebnis dokumentieren.
+   - Wo native Plattformen nicht lokal verfügbar sind, über CI-Matrix (`ubuntu-latest`, `windows-latest`) oder Container/Emulation absichern und das Ergebnis dokumentieren.
 
 ### Pflichtbelege für Performance
 
