@@ -65,7 +65,7 @@ Ziel: **Keine manuelle Versionsnummern-Pflege** in Quellcode- oder Manifest-Date
   - Unabhängige Jobs (Lint, Tests, Build, Security-Scans) parallelisieren statt seriell laufen zu lassen; redundante Doppel-Builds zwischen CI und Release vermeiden.
   - `paths-ignore` / gezielte Trigger nutzen, damit reine Doku-Änderungen keine schweren Build-Matrizen auslösen. Ausnahme: Ein Workflow mit verpflichtendem Status-Check darf nicht per Pfadfilter entfallen (der Check bliebe auf „pending“ und blockiert den Merge); überspringe dort den Job per `if:`.
   - `timeout-minutes` für jeden Job setzen und `concurrency:` mit `cancel-in-progress: true` für PR-/Branch-Workflows (nicht für Release/Deploy) aktivieren.
-  - Matrix-Tests für alle unterstützten Zielsysteme (Linux/Windows/macOS), wo sinnvoll.
+  - Matrix-Tests für alle unterstützten Zielsysteme (z. B. Linux/Windows), wo sinnvoll.
   - **Nachweispflicht:** Nenne im Kurzbericht entweder die Pipeline-Optimierungen (inkl. Laufzeit-Vergleich) **oder** das geprüfte Ergebnis *„Pipeline-Performance geprüft — Caching, Parallelisierung, Trigger und Concurrency sind bereits optimal“*.
 - **Qualitäts- & Security-Workflows:**
   - CI: Lint (0 Warnings), Typecheck, Tests, Build, Performance-/Bundle-Budget-Check.
